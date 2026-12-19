@@ -54,7 +54,7 @@ export default function EvidenceStep() {
 
       {tab === 'logs' && (
         <div className="card overflow-hidden p-0">
-          <div className="border-b-[3px] border-ink bg-ink px-4 py-2 font-mono text-xs text-white/70" dir="ltr">replication.log — example ({sc.en} test)</div>
+          <div className="border-b-2 border-ink bg-ink px-4 py-2 font-mono text-xs text-white/70" dir="ltr">replication.log — example ({sc.en} test)</div>
           <div className="overflow-x-auto bg-[#1F1A3D] p-4 font-mono text-[12.5px] leading-7" dir="ltr">
             <div className="whitespace-nowrap text-white/40">TIME     DATABASE    STATUS VERSION EVENT</div>
             {sc.log.map((l, i) => (
@@ -104,7 +104,7 @@ export default function EvidenceStep() {
       {tab === 'table' && (
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[540px] text-start">
-            <thead className="border-b-[3px] border-ink bg-sun-soft font-display">
+            <thead className="border-b-2 border-ink bg-sun-soft font-display">
               <tr><th className="px-4 py-2.5 text-start">البند</th><th className="px-3 text-start">قبل</th><th className="px-3 text-start">أثناء العطل</th><th className="px-3 text-start">بعد الحل</th></tr>
             </thead>
             <tbody>

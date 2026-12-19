@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Flag, ListChecks, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ListChecks } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useEffect, type ReactElement } from "react"
 import { CheckItem, MemberChips, PageHeader, ProgressBar, Section, WhyButton } from '../components/ui'
@@ -39,7 +39,7 @@ export default function StepPage() {
               <Link
                 to={`/journey/${s.id}`}
                 className={`flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 font-display text-sm font-semibold whitespace-nowrap ${
-                  active ? `${s.color} shadow-[2px_2px_0_0_var(--color-ink)]` : done ? 'bg-mint-soft' : 'bg-white'}`}
+                  active ? `${s.color} shadow-[0_3px_0_0_var(--color-ink)]` : done ? 'bg-mint-soft' : 'bg-white'}`}
                 aria-current={active ? 'step' : undefined}
               >
                 <span className={`grid h-5 w-5 place-items-center rounded-full text-xs ${active ? 'bg-ink text-white' : done ? 'bg-mint' : 'bg-ink/10'}`}>{done ? '✓' : s.num}</span>
@@ -51,15 +51,10 @@ export default function StepPage() {
         })}
       </div>
 
-      <PageHeader icon={step.icon} color={step.color} kicker={`الخطوة ${step.num} من 6 · ${step.en}`} title={step.title} sub={step.tagline} />
-
-      <div className="-mt-3 mb-3 grid gap-3 sm:grid-cols-[1fr_1fr_220px]">
-        <div className={`flex items-start gap-2 rounded-2xl border-2 border-ink ${step.soft} p-3 font-bold`}><Target className="mt-0.5 h-5 w-5 shrink-0" /><span><span className="block text-xs font-extrabold text-ink/55">الهدف</span>{step.goal}</span></div>
-        <div className="flex items-start gap-2 rounded-2xl border-2 border-ink bg-white p-3 font-bold"><Flag className="mt-0.5 h-5 w-5 shrink-0" /><span><span className="block text-xs font-extrabold text-ink/55">المطلوب منك</span>{step.need}</span></div>
-        <div className="flex flex-col justify-center gap-1.5 rounded-2xl border-2 border-ink bg-white p-3">
-          <span className="text-xs font-extrabold text-ink/55">إنجاز الخطوة · {sp.done} من {sp.total}</span>
-          <ProgressBar value={(sp.done / sp.total) * 100} className="h-4" />
-        </div>
+      <PageHeader icon={step.icon} color={step.color} kicker={`الخطوة ${step.num} من 6`} title={step.title} sub={step.goal} />
+      <div className="-mt-4 mb-4 flex max-w-md items-center gap-3">
+        <ProgressBar value={(sp.done / sp.total) * 100} className="h-2.5 flex-1" />
+        <span className="text-sm font-bold text-ink/55">{sp.done} من {sp.total}</span>
       </div>
       <WhyButton text={step.why} />
 

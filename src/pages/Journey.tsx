@@ -25,7 +25,7 @@ export default function JourneyPage() {
             return (
               <motion.li key={s.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                 <Link to={`/journey/${s.id}`} className="group relative flex items-start gap-4" aria-current={isCurrent ? 'step' : undefined}>
-                  <div className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-[3px] border-ink sm:h-16 sm:w-16 ${done ? 'bg-mint' : s.color} shadow-[3px_3px_0_0_var(--color-ink)]`}>
+                  <div className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-ink sm:h-16 sm:w-16 ${done ? 'bg-mint' : s.color} shadow-[0_3px_0_0_var(--color-ink)]`}>
                     {done ? <CheckCircle2 className="h-7 w-7" strokeWidth={2.5} /> : <s.icon className="h-7 w-7" strokeWidth={2.5} />}
                   </div>
                   <div className={`card min-w-0 flex-1 p-4 transition group-hover:-translate-y-0.5 ${isCurrent ? 'ring-4 ring-sun' : ''} ${done ? 'bg-mint-soft' : ''}`}>
@@ -38,7 +38,6 @@ export default function JourneyPage() {
                         </div>
                         <div className="font-display text-xl font-bold">{s.title}</div>
                         <div className="text-sm font-bold text-ink/70">{s.goal}</div>
-                        <div className="mt-1 text-xs font-bold text-ink/55">المطلوب: {s.need}</div>
                       </div>
                       <div className="flex items-center gap-3 md:w-60">
                         <ProgressBar value={(sp.done / sp.total) * 100} className="flex-1" />

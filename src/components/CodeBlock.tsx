@@ -7,7 +7,7 @@ export default function CodeBlock({ code, title }: { code: string; title?: strin
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* clipboard blocked */ }
   }
   return (
-    <div className="overflow-hidden rounded-2xl border-[3px] border-ink bg-[#1F1A3D]" dir="ltr">
+    <div className="overflow-hidden rounded-2xl border-2 border-ink bg-[#1F1A3D]" dir="ltr">
       <div className="flex items-center gap-2 border-b-2 border-white/10 px-3 py-2">
         <span className="h-3 w-3 rounded-full bg-coral" /><span className="h-3 w-3 rounded-full bg-sun" /><span className="h-3 w-3 rounded-full bg-mint" />
         <span className="ml-2 font-mono text-xs text-white/60">{title}</span>

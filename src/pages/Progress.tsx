@@ -40,7 +40,7 @@ export default function ProgressPage() {
           {p.currentStep ? (
             <>
               <div className="flex items-center gap-3">
-                <div className={`grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink ${p.currentStep.color}`}><p.currentStep.icon className="h-6 w-6" strokeWidth={2.5} /></div>
+                <div className={`grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink ${p.currentStep.color}`}><p.currentStep.icon className="h-6 w-6" strokeWidth={2.5} /></div>
                 <div><div className="text-xs font-extrabold text-ink/55">الخطوة {p.currentStep.num}</div><div className="font-display text-2xl font-bold">{p.currentStep.title}</div></div>
               </div>
               <Link to={`/journey/${p.currentStep.id}`} className="btn self-start bg-sun">روح لها <ArrowLeft className="h-4 w-4" /></Link>
@@ -133,7 +133,7 @@ export default function ProgressPage() {
         {confirm && (
           <motion.div className="fixed inset-0 z-[80] grid place-items-center bg-ink/50 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirm(false)}>
             <motion.div role="alertdialog" aria-modal="true" aria-labelledby="reset-title" className="card w-full max-w-md bg-white p-6" initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} onClick={e => e.stopPropagation()}>
-              <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink bg-coral"><AlertTriangle className="h-6 w-6 text-white" /></div>
+              <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink bg-coral"><AlertTriangle className="h-6 w-6 text-white" /></div>
               <h2 id="reset-title" className="text-2xl font-bold">متأكد تبي تمسح كل شي؟</h2>
               <p className="mt-2 font-bold text-ink/70">بينمسح من هالمتصفح كل شي: المهام اللي خلصتها، الفريق، الأدوار، توزيع المهام، التقرير، جدول الأدلة، المتحدثين، ومهام المختبر. وما تقدر ترجعه.</p>
               <div className="mt-5 flex flex-wrap justify-end gap-2">

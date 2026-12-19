@@ -41,7 +41,7 @@ export default function ExplainStep() {
         عنوان التقرير: مخزن الدرجات المنسوخ — {failure ? `تجربة ${failure.name}` : <Link to="/journey/break" className="font-sans text-base font-bold underline">اختر عطلك في الخطوة 3</Link>}
       </div>
       <p className="mb-4 text-sm font-bold text-ink/60">اكتبه بأسلوبك — الأمثلة توضح الفكرة بس، مو نص تنسخه.</p>
-      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-3xl border-[3px] border-ink bg-white p-4">
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-3xl border-2 border-ink bg-white p-4">
         <div className="relative h-16 w-16">
           <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
             <circle cx="18" cy="18" r="15" fill="none" stroke="#1F1A3D18" strokeWidth="5" />

@@ -25,7 +25,7 @@ export default function BreakStep() {
           {SCENARIOS.map(s => (
             <button key={s.id} onClick={() => choose(s.id)} aria-pressed={sel === s.id}
               className={`card flex flex-col items-center gap-2 p-4 text-center transition ${sel === s.id ? `${s.soft} -translate-y-1 ring-4 ring-ink` : 'hover:-translate-y-0.5'}`}>
-              <span className={`grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink ${s.color}`}><s.icon className="h-6 w-6" strokeWidth={2.5} /></span>
+              <span className={`grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink ${s.color}`}><s.icon className="h-6 w-6" strokeWidth={2.5} /></span>
               <span className="font-display text-lg font-bold leading-tight">{s.name}</span>
               <span className="text-xs font-semibold text-ink/50" dir="ltr">{s.en}</span>
               {sel === s.id && <span className="chip bg-white py-0 text-[11px]">اخترته ✓</span>}

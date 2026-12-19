@@ -34,8 +34,10 @@ body {
   line-height: 1.75;
   font-feature-settings: "kern" 1;
   text-rendering: optimizeLegibility;
-  background-image: radial-gradient(#1F1A3D14 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, #8B6CFF14, transparent 60%),
+    radial-gradient(900px 500px at 0% 10%, #3CCFB412, transparent 60%);
+  background-attachment: fixed;
 }
 h1, h2, h3, h4 { @apply font-display; line-height: 1.45; }
 /* Arabic letters must stay joined: never add letter-spacing to Arabic text. */
@@ -45,24 +47,25 @@ pre, code, .ltr { direction: ltr; unicode-bidi: isolate; text-align: left; }
 input[type="number"] { direction: ltr; text-align: center; }
 
 @layer components {
-  .card { @apply rounded-3xl border-[3px] border-ink bg-white shadow-[5px_5px_0_0_var(--color-ink)]; }
+  /* Calm, premium cards: one clean outline + a soft bottom edge instead of heavy offset shadows. */
+  .card { @apply rounded-[28px] border-2 border-ink bg-white shadow-[0_4px_0_0_var(--color-ink),0_18px_40px_-24px_rgba(31,26,61,.35)]; }
   .card-flat { @apply rounded-2xl border-2 border-ink bg-white; }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink px-4 py-2.5 font-display font-bold leading-snug text-center
-      shadow-[3px_3px_0_0_var(--color-ink)] transition active:translate-x-[3px] active:translate-y-[3px] active:shadow-none
-      disabled:opacity-40 disabled:cursor-not-allowed disabled:active:translate-x-0 disabled:active:translate-y-0 cursor-pointer select-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-ink px-5 py-2.5 font-display font-bold leading-snug text-center
+      shadow-[0_3px_0_0_var(--color-ink)] transition duration-200 ease-out active:translate-y-[3px] active:shadow-none
+      disabled:opacity-40 disabled:cursor-not-allowed disabled:active:translate-y-0 cursor-pointer select-none;
   }
-  .btn:hover:not(:disabled) { @apply -translate-y-0.5 shadow-[4px_5px_0_0_var(--color-ink)]; }
-  .chip { @apply inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-xs font-bold; }
-  .input { @apply w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold outline-none focus:ring-4 focus:ring-violet/30; }
+  .btn:hover:not(:disabled) { @apply -translate-y-px shadow-[0_4px_0_0_var(--color-ink)]; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink px-3 py-1 text-xs font-bold; }
+  .input { @apply w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold outline-none transition focus:ring-4 focus:ring-violet/25; }
 }
 
 @keyframes dash { to { stroke-dashoffset: -20; } }
-.flow-line { stroke-dasharray: 6 6; animation: dash 0.8s linear infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1.6s linear infinite; }
 .flow-line.slow { animation-duration: 3s; }
 
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.page-enter { animation: page-in .25s ease-out both; }
+.page-enter { animation: page-in .45s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) {
   .page-enter, .flow-line { animation: none; }
   html { scroll-behavior: auto; }

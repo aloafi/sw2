@@ -32,22 +32,10 @@ export default function PlanStep() {
               <r.icon className="mb-2 h-7 w-7" strokeWidth={2.5} />
               <div className="font-display text-lg font-bold leading-tight">{r.title}</div>
               <div className="text-sm font-bold text-ink/65">{r.text}</div>
-              {openReq === i ? <div className="mt-2 rounded-xl border-2 border-ink bg-white p-2 text-sm font-bold">{r.more}</div> : <div className="mt-1 text-xs font-extrabold text-ink/40">اضغط للتفاصيل</div>}
+              {openReq === i ? <div className="mt-2 rounded-xl border-2 border-ink bg-white p-2 text-sm font-bold">{r.more}</div> : null}
             </motion.button>
           ))}
         </div>
-      </Section>
-
-      <Section title="أدوار الفريق" icon={Users}>
-        <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-          <div className="flex flex-1 flex-wrap gap-2">
-            {ROLES.map(r => (
-              <span key={r.id} className={`chip ${r.color} py-1.5 text-sm`}><r.icon className="h-4 w-4" />{r.name}</span>
-            ))}
-          </div>
-          <Link to="/team" className="btn bg-sun shrink-0">وزّع الأدوار <ArrowLeft className="h-5 w-5" /></Link>
-        </div>
-        <p className="mt-2 text-sm font-bold text-ink/55">فريقكم صغير؟ الشخص الواحد يقدر ياخذ دورين.</p>
       </Section>
 
       <Section title="تصميم النظام" icon={Layers}>
@@ -79,7 +67,6 @@ export default function PlanStep() {
                 {label}
               </button>
             ))}
-            <p className="mt-1 text-xs font-bold text-ink/55">شغّل وطفّ كل طبقة، وتأكد إن رسمتك فيها.</p>
           </div>
         </div>
       </Section>

@@ -54,7 +54,7 @@ export default function RubricPage() {
             ))}
           </div>
         </div>
-        <div className="mt-4 flex items-start gap-3 rounded-2xl border-[3px] border-ink bg-coral-soft p-4">
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border-2 border-ink bg-coral-soft p-4">
           <User className="mt-0.5 h-6 w-6 shrink-0" />
           <p className="font-bold"><b>العرض والعمل الجماعي (3 درجات)</b> تنعطى <u>لكل طالب لحاله</u> — والباقي درجة للفريق كله. لا تطلع من العرض بدون ما تتكلم.</p>
         </div>
@@ -93,7 +93,7 @@ export default function RubricPage() {
                 </label>
               ))}
             </div>
-            <div className="grid place-items-center rounded-2xl border-[3px] border-ink bg-sun-soft p-4 text-center">
+            <div className="grid place-items-center rounded-2xl border-2 border-ink bg-sun-soft p-4 text-center">
               <div>
                 <div className="text-xs font-extrabold text-ink/55">تقديرك</div>
                 <motion.div key={est} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className="font-display text-5xl font-bold">{est}</motion.div>

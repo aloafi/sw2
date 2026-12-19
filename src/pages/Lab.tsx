@@ -67,7 +67,7 @@ export default function LabPage() {
   return (
     <div>
       <Celebrate fire={party} />
-      <PageHeader icon={FlaskConical} color="bg-sun" kicker="التجربة الأساسية" title="مختبر النسخ التفاعلي" sub="اكتب درجة، خرّب النظام، ولاحظ كيف النسخ تختلف — وكيف ترجع تتطابق." />
+      <PageHeader icon={FlaskConical} color="bg-sun" kicker="التجربة الأساسية" title="مختبر النسخ التفاعلي" sub="اكتب درجة، خرّب النظام، وشوف وش يصير." />
 
       {picked && (
         <div className={`mb-4 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-ink ${picked.soft} px-4 py-2.5 text-sm font-bold`}>
@@ -114,7 +114,7 @@ export default function LabPage() {
               <AnimatePresence>
                 {s.flying.map(pk => (
                   <motion.div key={pk.id}
-                    className="absolute z-30 grid h-8 min-w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg border-2 border-ink bg-sun px-1 font-mono text-xs font-extrabold shadow-[2px_2px_0_0_var(--color-ink)]"
+                    className="absolute z-30 grid h-8 min-w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg border-2 border-ink bg-sun px-1 font-mono text-xs font-extrabold shadow-[0_3px_0_0_var(--color-ink)]"
                     initial={{ left: `${pk.delay ? mid.x : POS.leader.x}%`, top: `${pk.delay ? mid.y : POS.leader.y + 6}%` }}
                     animate={{ left: `${POS[pk.to].x}%`, top: `${POS[pk.to].y - 12}%` }}
                     exit={{ scale: 0, opacity: 0 }}
@@ -147,7 +147,7 @@ export default function LabPage() {
             <button className="btn bg-coral text-white" onClick={() => dispatch({ type: 'crash' })} disabled={!s.leaderUp}><Power className="h-5 w-5" /> طيّح الرئيسية</button>
             <button className="btn bg-mint" onClick={() => dispatch({ type: 'recover' })} disabled={s.leaderUp && !s.lag && s.pending.length === 0}><HeartPulse className="h-5 w-5" /> رجّع النظام</button>
             <button className="btn bg-violet-soft" onClick={() => dispatch({ type: 'readLeader', student })}><Crown className="h-5 w-5" /> اقرأ من الرئيسية</button>
-            <div className="col-span-2 flex overflow-hidden rounded-2xl border-[3px] border-ink shadow-[3px_3px_0_0_var(--color-ink)]">
+            <div className="col-span-2 flex overflow-hidden rounded-2xl border-2 border-ink shadow-[0_3px_0_0_var(--color-ink)]">
               <button className="flex flex-1 items-center justify-center gap-2 bg-sky-soft px-3 py-2.5 font-display font-semibold hover:bg-sky" onClick={() => dispatch({ type: 'readFollower', student, from: readFrom })}>
                 <Eye className="h-5 w-5" /> اقرأ من التابعة
               </button>
@@ -185,7 +185,6 @@ export default function LabPage() {
                 )
               })}
             </ol>
-            <p className="mt-2 text-xs font-bold text-ink/50">تنصح لحالها لما تسويها فعلاً.</p>
             {p.missionsDone === LAB_MISSIONS.length && (
               <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="mt-3 rounded-xl border-2 border-ink bg-sun p-2 text-center font-display font-bold">
                 🏆 كفو! خلصت المختبر. <Link to="/journey/evidence" className="underline">لا تنسى توثّق النتيجة ←</Link>
@@ -202,7 +201,7 @@ export default function LabPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <RywCard on={s.ryw} />
         <div className="card overflow-x-auto p-0">
-          <div className="border-b-[3px] border-ink bg-mint-soft px-4 py-2.5 font-display text-lg font-bold">كل البيانات جنب بعض</div>
+          <div className="border-b-2 border-ink bg-mint-soft px-4 py-2.5 font-display text-lg font-bold">كل البيانات جنب بعض</div>
           <table className="w-full min-w-[340px] text-start">
             <thead className="font-display text-sm"><tr className="border-b-2 border-ink/15"><th className="px-4 py-2 text-start">الطالب</th><th className="text-start">الرئيسية</th><th className="text-start">التابعة 1</th><th className="text-start">التابعة 2</th></tr></thead>
             <tbody className="font-mono">
@@ -223,7 +222,7 @@ export default function LabPage() {
 
       {/* event log */}
       <div className="card mt-5 overflow-hidden p-0">
-        <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-ink bg-ink px-4 py-2 font-display text-white">
+        <div className="flex flex-wrap items-center gap-2 border-b-2 border-ink bg-ink px-4 py-2 font-display text-white">
           <ScrollText className="h-4 w-4" /> سجل الأحداث
           <span className="font-sans text-xs text-white/50">— تقدر تستخدمه كدليل</span>
           <button onClick={() => dispatch({ type: 'clearLog' })} className="ms-auto flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 font-sans text-xs font-bold hover:bg-white/20"><Eraser className="h-3.5 w-3.5" /> امسح السجل</button>
@@ -248,7 +247,7 @@ function ResultCard({ s }: { s: LabState }) {
   const r = s.result
   return (
     <div className="card overflow-hidden p-0" aria-live="polite">
-      <div className="border-b-[3px] border-ink bg-sky-soft px-4 py-2.5 font-display text-lg font-bold">آخر نتيجة</div>
+      <div className="border-b-2 border-ink bg-sky-soft px-4 py-2.5 font-display text-lg font-bold">آخر نتيجة</div>
       <AnimatePresence mode="wait">
         {!r ? (
           <motion.div key="none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-start gap-2 p-4 text-sm font-bold text-ink/55">
@@ -335,7 +334,6 @@ function RywCard({ on }: { on: boolean }) {
           <div className="text-sm font-bold">تكتب 95 ← القراءة تروح للرئيسية ← <span>95</span></div>
         </div>
       </div>
-      <p className="mt-3 text-xs font-bold text-ink/60">جرّب وشوف الفرق: شغّل التأخير ← اكتب ← اقرأ من التابعة 2 وهو مطفي، بعدين شغّله واقرأ مرة ثانية.</p>
     </div>
   )
 }

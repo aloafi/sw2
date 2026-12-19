@@ -46,7 +46,7 @@ export default function PresentStep() {
         <div className="card p-5">
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <motion.div animate={running ? { scale: [1, 1.03, 1] } : {}} transition={{ repeat: Infinity, duration: 1 }}
-              className={`grid h-32 w-32 shrink-0 place-items-center rounded-full border-[3px] border-ink font-display text-4xl font-bold ${elapsed >= TOTAL ? 'bg-coral text-white' : 'bg-sun'}`}>
+              className={`grid h-32 w-32 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-4xl font-bold ${elapsed >= TOTAL ? 'bg-coral text-white' : 'bg-sun'}`}>
               {fmt(TOTAL - elapsed)}
             </motion.div>
             <div className="w-full flex-1">

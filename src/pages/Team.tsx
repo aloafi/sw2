@@ -46,7 +46,7 @@ export default function TeamPage() {
                     <button onClick={() => p.removeMember(m.id)} className="ms-1 rounded-full p-1 hover:bg-white/60" aria-label={`احذف ${m.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                   </span>
                   {colorFor === m.id && (
-                    <span className="absolute start-0 top-full z-20 mt-1 flex gap-1 rounded-xl border-2 border-ink bg-white p-1.5 shadow-[3px_3px_0_0_var(--color-ink)]">
+                    <span className="absolute start-0 top-full z-20 mt-1 flex gap-1 rounded-xl border-2 border-ink bg-white p-1.5 shadow-[0_3px_0_0_var(--color-ink)]">
                       {MEMBER_COLORS.map(c => (
                         <button key={c} onClick={() => { p.setMemberColor(m.id, c); setColorFor(null) }} className={`h-6 w-6 rounded-full border-2 border-ink ${m.color === c ? 'ring-2 ring-ink ring-offset-1' : ''}`} style={{ background: c }} aria-label={`لون ${c}`} />
                       ))}
@@ -76,7 +76,7 @@ export default function TeamPage() {
                 return (
                   <div key={r.id} className="card flex flex-col p-5">
                     <div className="mb-3 flex items-center gap-3">
-                      <div className={`grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink ${r.color}`}><r.icon className="h-6 w-6" strokeWidth={2.5} /></div>
+                      <div className={`grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink ${r.color}`}><r.icon className="h-6 w-6" strokeWidth={2.5} /></div>
                       <div>
                         <div className="font-display text-xl font-bold">{r.name} <span className="text-xs font-semibold text-ink/50" dir="ltr">{r.en}</span></div>
                         <div className="flex gap-1">{r.steps.map(s => { const st = STEPS.find(x => x.id === s)!; return <Link key={s} to={`/journey/${s}`} className={`chip py-0 ${st.soft}`}>الخطوة {st.num}</Link> })}</div>
@@ -105,7 +105,7 @@ export default function TeamPage() {
             <div className="grid gap-4 md:grid-cols-2">
               {STEPS.map(s => (
                 <div key={s.id} className="card overflow-hidden p-0">
-                  <div className={`flex items-center gap-2 border-b-[3px] border-ink ${s.soft} px-4 py-2.5`}>
+                  <div className={`flex items-center gap-2 border-b-2 border-ink ${s.soft} px-4 py-2.5`}>
                     <s.icon className="h-5 w-5" strokeWidth={2.5} />
                     <span className="font-display text-lg font-bold">الخطوة {s.num} · {s.title}</span>
                   </div>
@@ -146,7 +146,7 @@ export default function TeamPage() {
                 return (
                   <div key={m.id} className="card grid gap-3 p-4 md:grid-cols-[180px_auto_1fr_auto_1.4fr] md:items-center">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] border-ink font-display text-lg font-bold" style={{ background: m.color }}>{m.name[0]?.toUpperCase()}</span>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-lg font-bold" style={{ background: m.color }}>{m.name[0]?.toUpperCase()}</span>
                       <span className="font-display text-lg font-bold">{m.name}</span>
                     </div>
                     <ArrowLeft className="hidden h-5 w-5 md:block" strokeWidth={3} />

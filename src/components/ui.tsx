@@ -5,14 +5,14 @@ import { useState, type ReactNode } from 'react'
 
 export function PageHeader({ icon: Icon, color, kicker, title, sub }: { icon: LucideIcon; color: string; kicker?: string; title: string; sub?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-start gap-4">
-      <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-[3px] border-ink ${color} shadow-[3px_3px_0_0_var(--color-ink)]`}>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="mb-10 flex items-center gap-4">
+      <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-ink ${color} shadow-[0_3px_0_0_var(--color-ink)]`}>
         <Icon className="h-7 w-7" strokeWidth={2.5} />
       </div>
       <div>
-        {kicker && <div className="text-xs font-extrabold uppercase tracking-widest text-ink/60">{kicker}</div>}
+        {kicker && <div className="text-sm font-medium text-ink/50">{kicker}</div>}
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
-        {sub && <p className="mt-1 font-semibold text-ink/70">{sub}</p>}
+        {sub && <p className="mt-1 text-lg font-medium text-ink/65">{sub}</p>}
       </div>
     </motion.div>
   )
@@ -20,12 +20,13 @@ export function PageHeader({ icon: Icon, color, kicker, title, sub }: { icon: Lu
 
 export function Section({ title, icon: Icon, children, className = '' }: { title: string; icon?: LucideIcon; children: ReactNode; className?: string }) {
   return (
-    <section className={`mb-10 ${className}`}>
-      <h2 className="mb-4 flex items-center gap-2 text-2xl font-bold">
-        {Icon && <Icon className="h-6 w-6" strokeWidth={2.5} />} {title}
+    <motion.section initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className={`mb-12 ${className}`}>
+      <h2 className="mb-5 flex items-center gap-2.5 text-2xl font-bold">
+        {Icon && <Icon className="h-6 w-6 text-ink/70" strokeWidth={2.2} />} {title}
       </h2>
       {children}
-    </section>
+    </motion.section>
   )
 }
 

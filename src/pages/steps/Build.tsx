@@ -130,7 +130,7 @@ export default function BuildStep() {
       <Section title="شكل البيانات (وهمية)" icon={Table2}>
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[480px] text-left" dir="ltr">
-            <thead className="border-b-[3px] border-ink bg-mint-soft font-display">
+            <thead className="border-b-2 border-ink bg-mint-soft font-display">
               <tr>{['student_id', 'name', 'course', 'grade', 'version'].map(h => <th key={h} className="px-4 py-2.5">{h}</th>)}</tr>
             </thead>
             <tbody className="font-mono text-sm">
@@ -143,7 +143,6 @@ export default function BuildStep() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm font-bold text-ink/55">رقم الإصدار <code className="rounded bg-white px-1">version</code> يوضح لك أي قاعدة متأخرة.</p>
       </Section>
 
       <Section title="شوفه وهو يشتغل" icon={Play}>
