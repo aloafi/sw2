@@ -60,8 +60,8 @@ export default function PlanStep() {
               </motion.div>
             )}
             {layers.reads && (['f1', 'f2'] as const).map(f => (
-              <motion.div key={f} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute z-10 -translate-x-1/2 rounded-xl border-2 border-ink bg-sky-soft px-2 py-0.5 text-xs font-extrabold" style={{ left: `${POS[f].x}%`, top: '93%' }}>
-                ↓ قراءة
+              <motion.div key={f} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-ink bg-sky-soft px-2 py-0.5 text-xs font-extrabold" style={{ left: `${POS[f].x}%`, top: `${POS[f].y - 24}%` }}>
+                قراءة ↓
               </motion.div>
             ))}
           </Stage>

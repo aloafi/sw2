@@ -142,7 +142,7 @@ export default function LabPage() {
           </div>
 
           {/* 3. controls */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 text-[15px] sm:grid-cols-3 sm:text-base [&_.btn]:px-3">
             <button className={`btn ${s.lag ? 'bg-sun' : 'bg-white'}`} onClick={() => dispatch({ type: 'toggleLag' })} aria-pressed={s.lag}><Hourglass className="h-5 w-5" /> {s.lag ? 'وقّف التأخير' : 'جرّب تأخير النسخ'}</button>
             <button className="btn bg-coral text-white" onClick={() => dispatch({ type: 'crash' })} disabled={!s.leaderUp}><Power className="h-5 w-5" /> طيّح الرئيسية</button>
             <button className="btn bg-mint" onClick={() => dispatch({ type: 'recover' })} disabled={s.leaderUp && !s.lag && s.pending.length === 0}><HeartPulse className="h-5 w-5" /> رجّع النظام</button>
@@ -158,11 +158,11 @@ export default function LabPage() {
                 ))}
               </div>
             </div>
-            <button onClick={() => dispatch({ type: 'toggleRyw' })} aria-pressed={s.ryw} className={`btn ${s.ryw ? 'bg-violet text-white' : 'bg-white'}`}>
-              <ShieldCheck className="h-5 w-5" /> <span dir="ltr">Read-Your-Writes</span>: {s.ryw ? 'شغّال' : 'مطفي'}
+            <button onClick={() => dispatch({ type: 'toggleRyw' })} aria-pressed={s.ryw} className={`btn col-span-2 sm:col-span-1 ${s.ryw ? 'bg-violet text-white' : 'bg-white'}`}>
+              <ShieldCheck className="h-5 w-5 shrink-0" /> <span className="whitespace-nowrap"><bdi dir="ltr">Read-Your-Writes</bdi>: {s.ryw ? 'شغّال' : 'مطفي'}</span>
             </button>
             <button className="btn bg-sun-soft" onClick={example}><Sparkles className="h-5 w-5" /> جيب مثال 95 و87</button>
-            <button className="btn bg-white" onClick={reset}><RotateCcw className="h-5 w-5" /> ابدأ المختبر من جديد</button>
+            <button className="btn bg-white" onClick={reset}><RotateCcw className="h-5 w-5" /> ابدأ من جديد</button>
           </div>
         </div>
 
@@ -231,11 +231,11 @@ export default function LabPage() {
         <div className="max-h-72 overflow-auto bg-[#1F1A3D] p-3 font-sans text-[13px] leading-7">
           {s.logs.length === 0 && <div className="text-white/40">السجل فاضي. جرّب شي في المختبر.</div>}
           {s.logs.map(l => (
-            <motion.div key={l.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="grid grid-cols-[4.2rem_4.5rem_5rem_minmax(16rem,1fr)] items-baseline gap-2 text-white/85">
+            <motion.div key={l.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-baseline gap-x-2 border-b border-white/5 py-0.5 text-white/85 sm:grid sm:grid-cols-[4.2rem_4.5rem_5rem_1fr]">
               <span className="font-mono text-xs text-white/40" dir="ltr">{l.t}</span>
               <span className={`font-mono text-xs ${LEVEL_CLS[l.level]}`} dir="ltr">{l.level}</span>
               <span className="text-white/60">{l.db}</span>
-              <span><Bidi>{l.text}</Bidi></span>
+              <span className="basis-full sm:basis-auto"><Bidi>{l.text}</Bidi></span>
             </motion.div>
           ))}
         </div>

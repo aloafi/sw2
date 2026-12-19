@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* خط ثمانية (Thmanyah Sans) — نفس خط موقع أثر. العائلة فيها 400 و500 و700 فقط،
+   فنسند 600 وما فوق إلى Bold حتى ما يسوي المتصفح تغليظ صناعي يشوّه الحروف. */
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Regular.woff2") format("woff2"); font-weight: 100 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+
+
+
 @theme {
   --color-ink: #1F1A3D;
   --color-cream: #FFF7EC;
@@ -14,20 +22,22 @@
   --color-coral: #FF7A6B;
   --color-coral-soft: #FFE3DF;
   --color-pink: #FF9EC7;
-  /* Same family as Athar: Thmanyah Sans first (used if installed on the device — its licence forbids
-     hosting the files in a public repo/site), then IBM Plex Sans Arabic, Athar's own fallback (OFL). */
-  --font-display: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  /* Same font as Athar: Thmanyah Sans (bundled from src/assets/fonts; licence file kept beside it). */
+  --font-display: "Thmanyah Sans", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-sans: "Thmanyah Sans", "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 html { scroll-behavior: smooth; }
 body {
   @apply bg-cream text-ink font-sans antialiased;
+  line-height: 1.75;
+  font-feature-settings: "kern" 1;
+  text-rendering: optimizeLegibility;
   background-image: radial-gradient(#1F1A3D14 1.2px, transparent 1.2px);
   background-size: 22px 22px;
 }
-h1, h2, h3, h4 { @apply font-display; line-height: 1.35; }
+h1, h2, h3, h4 { @apply font-display; line-height: 1.45; }
 /* Arabic letters must stay joined: never add letter-spacing to Arabic text. */
 html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
 /* Code, logs and terminals stay left-to-right inside the RTL page. */
@@ -38,7 +48,7 @@ input[type="number"] { direction: ltr; text-align: center; }
   .card { @apply rounded-3xl border-[3px] border-ink bg-white shadow-[5px_5px_0_0_var(--color-ink)]; }
   .card-flat { @apply rounded-2xl border-2 border-ink bg-white; }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink px-4 py-2.5 font-display font-semibold
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink px-4 py-2.5 font-display font-bold leading-snug text-center
       shadow-[3px_3px_0_0_var(--color-ink)] transition active:translate-x-[3px] active:translate-y-[3px] active:shadow-none
       disabled:opacity-40 disabled:cursor-not-allowed disabled:active:translate-x-0 disabled:active:translate-y-0 cursor-pointer select-none;
   }

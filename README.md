@@ -19,3 +19,6 @@ npm install
 npm run dev
 ```
 Stack: React + TypeScript + Vite, Tailwind CSS v4, Framer Motion, lucide-react.
+
+## Font
+The site uses **Thmanyah Sans** (same as the Athar site), bundled from `src/assets/fonts/` with its licence (`THMANYAH-LICENSE.pdf`). The licence restricts redistributing the font files, so keep this repository private if possible.
