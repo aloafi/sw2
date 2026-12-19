@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useProgress } from '../../store/progress'
 import CodeBlock from '../../components/CodeBlock'
 import Stage, { POS } from '../../components/Stage'
-import { Section } from '../../components/ui'
+import { Bidi, Section } from '../../components/ui'
 
 const NOTEBOOK = `# Replicated Grades Store — Python Notebook version (fake data only)
 import sqlite3, time
@@ -65,33 +65,33 @@ services:
 # docker compose exec follower2 redis-cli INFO replication            -> role:slave, link up`
 
 const ROWS = [
-  { id: 'STU-001', name: 'Demo Student A', course: 'CS-DEMO', grade: 87, v: 1 },
-  { id: 'STU-002', name: 'Demo Student B', course: 'CS-DEMO', grade: 92, v: 2 },
-  { id: 'STU-003', name: 'Demo Student C', course: 'CS-DEMO', grade: 78, v: 3 },
+  { id: 'STU-001', name: 'طالب تجريبي أ', course: 'CS-DEMO', grade: 87, v: 1 },
+  { id: 'STU-002', name: 'طالب تجريبي ب', course: 'CS-DEMO', grade: 92, v: 2 },
+  { id: 'STU-003', name: 'طالب تجريبي ج', course: 'CS-DEMO', grade: 78, v: 3 },
 ]
 
 const CELLS = [
-  { title: 'Create three databases', note: 'One Leader, two empty Followers.',
+  { title: 'سوِّ ثلاث قواعد بيانات', note: 'رئيسية وحدة، وتابعتين فاضيتين.',
     nb: { code: 'leader = make_db("leader")\nfollowers = [make_db("follower1"), make_db("follower2")]', out: '' },
     dk: { code: 'docker compose up -d', out: 'Container leader     Started\nContainer follower1  Started\nContainer follower2  Started' } },
-  { title: 'Write grade 95 to Leader', note: 'STU-001 = 95 lands on the Leader only.',
+  { title: 'اكتب الدرجة 95 على الرئيسية', note: 'STU-001 = 95 توصل للرئيسية بس.',
     nb: { code: 'write_grade("STU-001", 95)', out: '[leader] wrote STU-001=95 v1' },
     dk: { code: 'docker compose exec leader redis-cli HSET grade:STU-001 course CS-DEMO grade 95', out: '(integer) 2' } },
-  { title: 'Replicate to Followers', note: 'The Leader sends the change to both Followers.',
+  { title: 'انسخ للتابعات', note: 'الرئيسية ترسل التغيير للتابعتين.',
     nb: { code: 'for f in followers: replicate(f)', out: '[follower1] caught up to v1\n[follower2] caught up to v1' },
     dk: { code: 'docker compose exec follower1 redis-cli INFO replication', out: 'role:slave\nmaster_host:leader\nmaster_link_status:up' } },
-  { title: 'Read from all databases', note: 'All three return 95. Consistent!',
+  { title: 'اقرأ من كل القواعد', note: 'الثلاث يرجعون 95. متطابقة!',
     nb: { code: 'print(read(leader, "STU-001"), read(followers[0], "STU-001"), read(followers[1], "STU-001"))', out: '95 95 95' },
     dk: { code: 'docker compose exec follower2 redis-cli HGET grade:STU-001 grade', out: '95' } },
 ]
 
 const EXPLAIN = {
   notebook: {
-    does: ['Makes 3 in-memory SQLite databases: 1 Leader, 2 Followers.', 'write_grade() writes only to the Leader and adds the change to a log.', 'replicate() copies every log entry a Follower has not applied yet.', 'The last lines skip Follower 2 on purpose to show a stale read.'],
+    does: ['يسوي 3 قواعد SQLite في الذاكرة: رئيسية وتابعتين.', 'الدالة write_grade() تكتب على الرئيسية بس، وتضيف التغيير للسجل (log).', 'الدالة replicate() تنسخ للتابعة كل اللي في السجل وما وصلها.', 'آخر سطور تتخطى التابعة 2 بقصد، عشان تشوف القراءة القديمة.'],
     out: '[leader] wrote STU-001=87 v1\n[follower1] caught up to v1\n[follower2] caught up to v1\n[leader] wrote STU-001=95 v2\n[follower1] caught up to v2\n95 95 87',
   },
   docker: {
-    does: ['Starts 3 Redis containers.', 'follower1 and follower2 run with --replicaof leader, so Redis replicates for you.', 'You write only to the leader; followers are read-only copies.', 'Pause follower2 (Step 3) to create lag.'],
+    does: ['يشغّل 3 حاويات Redis.', 'follower1 وfollower2 شغّالين بـ--replicaof leader، فـRedis ينسخ عنك.', 'تكتب على leader بس؛ التابعات نسخ للقراءة فقط.', 'وقّف follower2 مؤقتاً (الخطوة 3) عشان تسوي تأخير.'],
     out: '(integer) 2          <- HSET on leader\n95                   <- HGET on follower1\nrole:slave ... master_link_status:up',
   },
 }
@@ -110,13 +110,13 @@ export default function BuildStep() {
 
   return (
     <>
-      <Section title="Pick your tool" icon={Wrench}>
+      <Section title="اختر أداتك" icon={Wrench}>
         <div className="grid gap-3 sm:grid-cols-2">
           {([
-            ['notebook', NotebookPen, 'Python Notebook', 'Fastest start. Three in-memory SQLite DBs + a log.', 'bg-violet-soft'],
-            ['docker', Container, 'Docker', 'Three real containers that replicate for you.', 'bg-sky-soft'],
+            ['notebook', NotebookPen, 'Python Notebook', 'أسرع بداية. ثلاث قواعد SQLite في الذاكرة + سجل.', 'bg-violet-soft'],
+            ['docker', Container, 'Docker', 'ثلاث حاويات حقيقية تنسخ عنك لحالها.', 'bg-sky-soft'],
           ] as const).map(([k, Icon, title, text, soft]) => (
-            <button key={k} onClick={() => { setTool(k) }} className={`card flex items-start gap-3 p-4 text-left transition ${tool === k ? `${soft} ring-4 ring-sun` : 'opacity-75 hover:opacity-100'}`} aria-pressed={tool === k}>
+            <button key={k} onClick={() => { setTool(k) }} className={`card flex items-start gap-3 p-4 text-start transition ${tool === k ? `${soft} ring-4 ring-sun` : 'opacity-75 hover:opacity-100'}`} aria-pressed={tool === k}>
               <Icon className="h-8 w-8 shrink-0" strokeWidth={2.5} />
               <div>
                 <div className="font-display text-lg font-bold">{title}</div>
@@ -127,9 +127,9 @@ export default function BuildStep() {
         </div>
       </Section>
 
-      <Section title="Data shape (fake)" icon={Table2}>
+      <Section title="شكل البيانات (وهمية)" icon={Table2}>
         <div className="card overflow-x-auto p-0">
-          <table className="w-full min-w-[480px] text-left">
+          <table className="w-full min-w-[480px] text-left" dir="ltr">
             <thead className="border-b-[3px] border-ink bg-mint-soft font-display">
               <tr>{['student_id', 'name', 'course', 'grade', 'version'].map(h => <th key={h} className="px-4 py-2.5">{h}</th>)}</tr>
             </thead>
@@ -143,15 +143,15 @@ export default function BuildStep() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm font-bold text-ink/55">The <code className="rounded bg-white px-1">version</code> number lets you see which node is behind.</p>
+        <p className="mt-2 text-sm font-bold text-ink/55">رقم الإصدار <code className="rounded bg-white px-1">version</code> يوضح لك أي قاعدة متأخرة.</p>
       </Section>
 
-      <Section title="Watch it run" icon={Play}>
+      <Section title="شوفه وهو يشتغل" icon={Play}>
         <div className="card grid gap-5 p-4 sm:p-5 lg:grid-cols-[320px_1fr]">
           <div className="flex flex-col gap-2">
             {CELLS.map((c, i) => (
               <div key={c.title} className={`rounded-2xl border-2 border-ink p-3 transition ${i <= cell ? 'bg-mint-soft' : i === cell + 1 ? 'bg-sun-soft' : 'bg-white opacity-60'}`}>
-                <div className="font-mono text-xs font-bold text-ink/50">{tool === 'notebook' ? `In [${i <= cell ? i + 1 : ' '}]` : '$'}</div>
+                <div className="font-mono text-xs font-bold text-ink/50" dir="ltr">{tool === 'notebook' ? `In [${i <= cell ? i + 1 : ' '}]` : '$'}</div>
                 <div className="font-display font-bold">{c.title}</div>
                 {i <= cell && (
                   <>
@@ -163,14 +163,14 @@ export default function BuildStep() {
               </div>
             ))}
             <div className="mt-1 flex gap-2">
-              <button className="btn flex-1 bg-mint" disabled={cell >= CELLS.length - 1} onClick={() => setCell(c => c + 1)}><Play className="h-4 w-4" /> Run Next Cell</button>
-              <button className="btn bg-white px-3" onClick={() => setCell(-1)} aria-label="Reset"><RotateCcw className="h-4 w-4" /></button>
+              <button className="btn flex-1 bg-mint" disabled={cell >= CELLS.length - 1} onClick={() => setCell(c => c + 1)}><Play className="h-4 w-4" /> شغّل الخلية اللي بعدها</button>
+              <button className="btn bg-white px-3" onClick={() => setCell(-1)} aria-label="من البداية"><RotateCcw className="h-4 w-4" /></button>
             </div>
           </div>
           <div className="relative rounded-2xl border-2 border-dashed border-ink/30 bg-cream/60">
             {cell < 0 ? (
               <div className="grid aspect-[4/3] place-items-center p-6 text-center font-bold text-ink/50 sm:aspect-[16/10]">
-                <div><Database className="mx-auto mb-2 h-10 w-10" />Press “Run Next Cell” to build the system.</div>
+                <div><Database className="mx-auto mb-2 h-10 w-10" />اضغط «شغّل الخلية اللي بعدها» عشان تبني النظام.</div>
               </div>
             ) : (
               <Stage className="aspect-square sm:aspect-[16/10]" size="sm" links={{ f1: cell >= 2 ? 'ok' : 'off', f2: cell >= 2 ? 'ok' : 'off' }}
@@ -187,16 +187,16 @@ export default function BuildStep() {
         </div>
       </Section>
 
-      <Section title={tool === 'notebook' ? 'Starter code — Notebook' : 'Starter code — Docker'} icon={Code2}>
+      <Section title={tool === 'notebook' ? 'كود البداية — Notebook' : 'كود البداية — Docker'} icon={Code2}>
         <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
           <CodeBlock code={tool === 'notebook' ? NOTEBOOK : DOCKER} title={tool === 'notebook' ? 'grades_store.ipynb' : 'docker-compose.yml'} />
           <div className="flex flex-col gap-3">
             <div className="card p-4">
-              <div className="mb-2 flex items-center gap-2 font-display font-bold"><ListChecks className="h-5 w-5" /> What it does</div>
-              <ul className="flex flex-col gap-1.5">{EXPLAIN[tool].does.map(d => <li key={d} className="text-sm font-bold">• {d}</li>)}</ul>
+              <div className="mb-2 flex items-center gap-2 font-display font-bold"><ListChecks className="h-5 w-5" /> وش يسوي الكود؟</div>
+              <ul className="flex flex-col gap-1.5">{EXPLAIN[tool].does.map(d => <li key={d} className="text-sm font-bold">• <Bidi>{d}</Bidi></li>)}</ul>
             </div>
             <div className="card p-4">
-              <div className="mb-2 flex items-center gap-2 font-display font-bold"><TerminalSquare className="h-5 w-5" /> Expected output</div>
+              <div className="mb-2 flex items-center gap-2 font-display font-bold"><TerminalSquare className="h-5 w-5" /> النتيجة المتوقعة</div>
               <pre className="overflow-x-auto rounded-lg bg-ink p-2 font-mono text-[11px] text-mint">{EXPLAIN[tool].out}</pre>
             </div>
           </div>

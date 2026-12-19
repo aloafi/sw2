@@ -33,7 +33,7 @@ export function CheckItem({ checked, onToggle, label, meta }: { checked: boolean
   return (
     <button
       onClick={onToggle}
-      className={`flex w-full items-center gap-3 rounded-2xl border-2 border-ink px-3 py-2.5 text-left transition ${checked ? 'bg-mint-soft' : 'bg-white hover:bg-cream'}`}
+      className={`flex w-full items-center gap-3 rounded-2xl border-2 border-ink px-3 py-2.5 text-start transition ${checked ? 'bg-mint-soft' : 'bg-white hover:bg-cream'}`}
       aria-pressed={checked}
     >
       <motion.span
@@ -51,7 +51,7 @@ export function CheckItem({ checked, onToggle, label, meta }: { checked: boolean
 export function ProgressBar({ value, color = 'bg-mint', className = '' }: { value: number; color?: string; className?: string }) {
   return (
     <div className={`h-5 overflow-hidden rounded-full border-2 border-ink bg-white ${className}`}>
-      <motion.div className={`h-full ${color} border-r-2 border-ink`} initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ type: 'spring', stiffness: 80, damping: 18 }} style={{ borderRightWidth: value === 0 || value === 100 ? 0 : 2 }} />
+      <motion.div className={`h-full ${color} border-e-2 border-ink`} initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ type: 'spring', stiffness: 80, damping: 18 }} style={{ borderInlineEndWidth: value === 0 || value === 100 ? 0 : 2 }} />
     </div>
   )
 }
@@ -71,7 +71,7 @@ export function WhyButton({ text }: { text: string }) {
   return (
     <div className="mb-6">
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="chip bg-white py-1.5 text-sm hover:bg-sun-soft">
-        <HelpCircle className="h-4 w-4" /> Why am I doing this?
+        <HelpCircle className="h-4 w-4" /> وش فايدة هالخطوة؟
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -94,4 +94,11 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
       {action}
     </div>
   )
+}
+
+/** Renders Arabic text that contains English terms: every Latin run is isolated as one LTR block,
+ *  so a term like "Stale Read" never gets split or reordered at a line break. */
+export function Bidi({ children }: { children: string }) {
+  const parts = children.split(/([A-Za-z][A-Za-z0-9\-'._/]*(?:[ \-][A-Za-z0-9][A-Za-z0-9\-'._/]*)*(?:\(\))?)/g)
+  return <>{parts.map((p, i) => (i % 2 ? <bdi key={i} dir="ltr" className="inline-block">{p}</bdi> : p))}</>
 }

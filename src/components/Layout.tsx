@@ -8,13 +8,13 @@ import Celebrate from './Celebrate'
 import { STEPS, TASKS } from '../data/project'
 
 const NAV = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/journey', label: 'Journey', icon: Map },
-  { to: '/lab', label: 'Replication Lab', icon: FlaskConical, hot: true },
-  { to: '/team', label: 'Team Roles', icon: Users },
-  { to: '/progress', label: 'Progress', icon: ListChecks },
-  { to: '/rubric', label: 'Grading', icon: Trophy },
-  { to: '/help', label: 'Help & FAQ', icon: LifeBuoy },
+  { to: '/', label: 'الرئيسية', icon: Home, end: true },
+  { to: '/journey', label: 'الرحلة', icon: Map },
+  { to: '/lab', label: 'مختبر النسخ', icon: FlaskConical, hot: true },
+  { to: '/team', label: 'الفريق', icon: Users },
+  { to: '/progress', label: 'إنجازي', icon: ListChecks },
+  { to: '/rubric', label: 'الدرجات', icon: Trophy },
+  { to: '/help', label: 'مساعدة', icon: LifeBuoy },
 ]
 
 export default function Layout() {
@@ -36,9 +36,9 @@ export default function Layout() {
     const t = newly[0]
     const step = STEPS.find(s => s.id === t.step)!
     const wasStepDone = TASKS.filter(x => x.step === t.step).every(x => before[x.id])
-    if (p.allDone) { setToast({ id: Date.now(), text: 'Project Completed! Every task is done.', big: true }); setParty(x => x + 1) }
-    else if (p.stepDone(t.step) && !wasStepDone) { setToast({ id: Date.now(), text: `Step ${step.num} · ${step.title} complete!`, big: true }); setParty(x => x + 1) }
-    else setToast({ id: Date.now(), text: `Done: ${t.label}` })
+    if (p.allDone) { setToast({ id: Date.now(), text: 'كفو! خلصت المشروع كامل 🎉', big: true }); setParty(x => x + 1) }
+    else if (p.stepDone(t.step) && !wasStepDone) { setToast({ id: Date.now(), text: `كفو! خلصت الخطوة ${step.num}: ${step.title}`, big: true }); setParty(x => x + 1) }
+    else setToast({ id: Date.now(), text: `تم: ${t.label}` })
   }, [p.done, p])
   useEffect(() => {
     if (!toast) return
@@ -52,7 +52,7 @@ export default function Layout() {
       to={n.to}
       end={n.end}
       className={({ isActive }) =>
-        `flex items-center gap-2 rounded-xl px-3 py-2 font-display font-semibold transition ${mobile ? 'text-lg' : 'text-[15px]'} ${
+        `flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 font-display font-semibold transition ${mobile ? 'text-lg' : 'text-[15px]'} ${
           isActive ? 'bg-ink text-white' : n.hot ? 'bg-sun-soft hover:bg-sun' : 'hover:bg-violet-soft'
         }`
       }
@@ -79,13 +79,13 @@ export default function Layout() {
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
           <NavLink to="/" className="flex items-center gap-2">
             <DbIcon role="leader" size={30} bounce={false} />
-            <span className="font-display text-lg font-bold leading-none">Replicated<br className="sm:hidden" /> Grades Store</span>
+            <span className="flex flex-col leading-tight"><span className="font-display text-lg font-bold">مخزن الدرجات المنسوخ</span><span className="text-[10px] font-semibold text-ink/55" dir="ltr">Replicated Grades Store</span></span>
           </NavLink>
-          <nav className="ml-auto hidden items-center gap-1 lg:flex">{NAV.map(n => link(n))}</nav>
-          <NavLink to="/progress" className="chip ml-auto bg-mint lg:ml-2" title="Project progress">
-            {percent}% done
+          <nav className="ms-auto hidden items-center gap-0.5 xl:flex">{NAV.map(n => link(n))}</nav>
+          <NavLink to="/progress" className="chip ms-auto shrink-0 whitespace-nowrap bg-mint xl:ms-2" title="نسبة الإنجاز">
+            أنجزت {percent}%
           </NavLink>
-          <button className="btn bg-white px-2.5 py-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button className="btn bg-white px-2.5 py-2 xl:hidden" onClick={() => setOpen(true)} aria-label="افتح القائمة">
             <Menu className="h-5 w-5" />
           </button>
         </div>
@@ -96,10 +96,10 @@ export default function Layout() {
           <>
             <motion.div className="fixed inset-0 z-50 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.aside
-              className="fixed right-0 top-0 z-50 flex h-full w-72 flex-col gap-1 border-l-[3px] border-ink bg-cream p-4"
-              initial={{ x: 300 }} animate={{ x: 0 }} exit={{ x: 300 }} transition={{ type: 'spring', damping: 24 }}
+              className="fixed left-0 top-0 z-50 flex h-full w-72 flex-col gap-1 border-r-[3px] border-ink bg-cream p-4"
+              initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', damping: 24 }}
             >
-              <button className="btn mb-3 self-end bg-white px-2.5 py-2" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
+              <button className="btn mb-3 self-start bg-white px-2.5 py-2" onClick={() => setOpen(false)} aria-label="سكّر القائمة"><X className="h-5 w-5" /></button>
               {NAV.map(n => link(n, true))}
             </motion.aside>
           </>
@@ -115,8 +115,8 @@ export default function Layout() {
       </main>
 
       <footer className="border-t-[3px] border-ink bg-white/70 px-4 py-5 text-center text-sm font-bold text-ink/60">
-        <div>Educational simulation with demo data only — not a real grading system.</div>
-        <div className="mt-1 inline-flex items-center gap-1.5"><HardDrive className="h-4 w-4" /> Your progress is saved only in this browser on this device.</div>
+        <div>محاكاة تعليمية ببيانات وهمية — مو نظام درجات حقيقي.</div>
+        <div className="mt-1 inline-flex items-center gap-1.5"><HardDrive className="h-4 w-4" /> إنجازك محفوظ في هالمتصفح على هالجهاز بس.</div>
       </footer>
     </div>
     </MotionConfig>

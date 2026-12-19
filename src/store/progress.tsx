@@ -27,7 +27,7 @@ export interface State {
 }
 
 export const KEY = 'rgs-progress-v1'
-export const EVIDENCE_INIT: string[][] = [['87', '95', '95'], ['87', '95', '95'], ['87', '87', '95'], ['Yes', 'Yes', 'Yes'], ['Yes', 'No', 'Yes']]
+export const EVIDENCE_INIT: string[][] = [['87', '95', '95'], ['87', '95', '95'], ['87', '87', '95'], ['نعم', 'نعم', 'نعم'], ['نعم', 'لا', 'نعم']]
 
 const EMPTY: State = {
   schema: 2,

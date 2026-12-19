@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  AlertOctagon, ArrowRight, BookOpenCheck, CheckCircle2, Clock, Crown, Eraser, Eye, FlaskConical, HeartPulse, Hourglass,
+  AlertOctagon, ArrowLeft, BookOpenCheck, CheckCircle2, Clock, Crown, Eraser, Eye, FlaskConical, HeartPulse, Hourglass,
   Info, PencilLine, Power, RotateCcw, ScrollText, ShieldCheck, Sparkles, Target, XCircle,
 } from 'lucide-react'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import Celebrate from '../components/Celebrate'
 import DbIcon from '../components/DbIcon'
 import Stage, { LABEL, POS } from '../components/Stage'
-import { PageHeader } from '../components/ui'
+import { Bidi, PageHeader } from '../components/ui'
 import { LAB_MISSIONS, STUDENTS } from '../data/project'
 import { scenario } from '../data/failures'
 import { DB_NAME, initLab, labReducer, TRAVEL_MS, type FollowerId, type LabState, type Level, type NodeId, type ReadResult } from '../lab/engine'
@@ -67,14 +67,14 @@ export default function LabPage() {
   return (
     <div>
       <Celebrate fire={party} />
-      <PageHeader icon={FlaskConical} color="bg-sun" kicker="The main experiment" title="Interactive Replication Lab" sub="Write a grade. Break the system. Watch the copies drift apart — and come back together." />
+      <PageHeader icon={FlaskConical} color="bg-sun" kicker="التجربة الأساسية" title="مختبر النسخ التفاعلي" sub="اكتب درجة، خرّب النظام، ولاحظ كيف النسخ تختلف — وكيف ترجع تتطابق." />
 
       {picked && (
         <div className={`mb-4 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-ink ${picked.soft} px-4 py-2.5 text-sm font-bold`}>
-          <picked.icon className="h-4 w-4 shrink-0" /> Your Step 3 failure: <b>{picked.name}</b>.
-          {picked.id === 'lag' && <span>Try: Simulate Lag → Write → Read Follower 2.</span>}
-          {picked.id === 'crash' && <span>Try: Crash Leader → Write (it fails) → Recover System.</span>}
-          {!picked.inLab && <span>This one is simulated in <Link className="underline" to="/journey/break">Step 3</Link>. Here you can still practise lag and crash.</span>}
+          <picked.icon className="h-4 w-4 shrink-0" /> العطل اللي اخترته في الخطوة 3: <b>{picked.name}</b>.
+          {picked.id === 'lag' && <span>جرّب: شغّل التأخير ← اكتب ← اقرأ من التابعة 2.</span>}
+          {picked.id === 'crash' && <span>جرّب: طيّح الرئيسية ← اكتب (بتنرفض) ← رجّع النظام.</span>}
+          {!picked.inLab && <span>هذا العطل محاكى في <Link className="underline" to="/journey/break">الخطوة 3</Link>. وهنا تقدر تجرب التأخير والتعطّل.</span>}
         </div>
       )}
 
@@ -82,25 +82,25 @@ export default function LabPage() {
         <div className="flex min-w-0 flex-col gap-5">
           {/* 1. write */}
           <form className="card flex flex-wrap items-end gap-3 p-4" onSubmit={e => { e.preventDefault(); doWrite() }}>
-            <label className="flex min-w-[170px] flex-1 flex-col gap-1 text-xs font-extrabold uppercase tracking-wider text-ink/60">
-              Demo student
-              <select className="input normal-case tracking-normal text-ink" value={student} onChange={e => setStudent(e.target.value)}>
+            <label className="flex min-w-[170px] flex-1 flex-col gap-1 text-xs font-extrabold text-ink/60">
+              الطالب (وهمي)
+              <select className="input text-ink" value={student} onChange={e => setStudent(e.target.value)}>
                 {STUDENTS.map(st => <option key={st.id} value={st.id}>{st.id} · {st.name}</option>)}
               </select>
             </label>
-            <label className="flex w-28 flex-col gap-1 text-xs font-extrabold uppercase tracking-wider text-ink/60">
-              New grade
+            <label className="flex w-28 flex-col gap-1 text-xs font-extrabold text-ink/60">
+              الدرجة الجديدة
               <input type="number" inputMode="numeric" min={0} max={100} className="input text-ink" value={value} onChange={e => setValue(e.target.value)} />
             </label>
-            <button type="submit" className="btn bg-violet text-white"><PencilLine className="h-5 w-5" /> Write New Grade</button>
+            <button type="submit" className="btn bg-violet text-white"><PencilLine className="h-5 w-5" /> اكتب الدرجة</button>
           </form>
 
           {/* 2. stage */}
           <div className="card relative p-3 sm:p-5">
-            <div className="absolute left-3 top-3 z-30 flex flex-wrap gap-1.5 sm:left-4 sm:top-4">
-              <span className={`chip ${s.leaderUp ? 'bg-mint' : 'bg-coral text-white'}`}><HeartPulse className="h-3.5 w-3.5" /> Leader {s.leaderUp ? 'up' : 'down'}</span>
-              {s.lag && <span className="chip bg-sun"><Hourglass className="h-3.5 w-3.5" /> Lag on F2{s.pending.length ? ` · ${s.pending.length} waiting` : ''}</span>}
-              {s.ryw && <span className="chip bg-violet text-white"><ShieldCheck className="h-3.5 w-3.5" /> RYW on</span>}
+            <div className="absolute start-3 top-3 z-30 flex flex-wrap gap-1.5 sm:start-4 sm:top-4">
+              <span className={`chip ${s.leaderUp ? 'bg-mint' : 'bg-coral text-white'}`}><HeartPulse className="h-3.5 w-3.5" /> الرئيسية {s.leaderUp ? 'شغّالة' : 'طايحة'}</span>
+              {s.lag && <span className="chip bg-sun"><Hourglass className="h-3.5 w-3.5" /> تأخير على التابعة 2{s.pending.length ? ` · ${s.pending.length} ينتظر` : ''}</span>}
+              {s.ryw && <span className="chip bg-violet text-white"><ShieldCheck className="h-3.5 w-3.5" /> RYW شغّال</span>}
             </div>
             <Stage
               className="aspect-[4/5] sm:aspect-[16/9]"
@@ -136,33 +136,33 @@ export default function LabPage() {
             </Stage>
             {s.note === 'example' && (
               <div className="mt-2 rounded-xl border-2 border-ink bg-sun-soft p-2.5 text-sm font-bold">
-                Example loaded: Leader = 95, Follower 1 = 95, Follower 2 = 87. <b>Why?</b> Lag is on, so the 95 is still waiting in Follower 2’s queue.
+                المثال جاهز: الرئيسية = 95، التابعة 1 = 95، التابعة 2 = 87. <b>ليش؟</b> التأخير شغّال، فالـ95 للحين تنتظر في طابور التابعة 2.
               </div>
             )}
           </div>
 
           {/* 3. controls */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <button className={`btn ${s.lag ? 'bg-sun' : 'bg-white'}`} onClick={() => dispatch({ type: 'toggleLag' })} aria-pressed={s.lag}><Hourglass className="h-5 w-5" /> {s.lag ? 'Stop Lag' : 'Simulate Lag'}</button>
-            <button className="btn bg-coral text-white" onClick={() => dispatch({ type: 'crash' })} disabled={!s.leaderUp}><Power className="h-5 w-5" /> Crash Leader</button>
-            <button className="btn bg-mint" onClick={() => dispatch({ type: 'recover' })} disabled={s.leaderUp && !s.lag && s.pending.length === 0}><HeartPulse className="h-5 w-5" /> Recover System</button>
-            <button className="btn bg-violet-soft" onClick={() => dispatch({ type: 'readLeader', student })}><Crown className="h-5 w-5" /> Read From Leader</button>
+            <button className={`btn ${s.lag ? 'bg-sun' : 'bg-white'}`} onClick={() => dispatch({ type: 'toggleLag' })} aria-pressed={s.lag}><Hourglass className="h-5 w-5" /> {s.lag ? 'وقّف التأخير' : 'جرّب تأخير النسخ'}</button>
+            <button className="btn bg-coral text-white" onClick={() => dispatch({ type: 'crash' })} disabled={!s.leaderUp}><Power className="h-5 w-5" /> طيّح الرئيسية</button>
+            <button className="btn bg-mint" onClick={() => dispatch({ type: 'recover' })} disabled={s.leaderUp && !s.lag && s.pending.length === 0}><HeartPulse className="h-5 w-5" /> رجّع النظام</button>
+            <button className="btn bg-violet-soft" onClick={() => dispatch({ type: 'readLeader', student })}><Crown className="h-5 w-5" /> اقرأ من الرئيسية</button>
             <div className="col-span-2 flex overflow-hidden rounded-2xl border-[3px] border-ink shadow-[3px_3px_0_0_var(--color-ink)]">
               <button className="flex flex-1 items-center justify-center gap-2 bg-sky-soft px-3 py-2.5 font-display font-semibold hover:bg-sky" onClick={() => dispatch({ type: 'readFollower', student, from: readFrom })}>
-                <Eye className="h-5 w-5" /> Read From Follower
+                <Eye className="h-5 w-5" /> اقرأ من التابعة
               </button>
-              <div className="flex border-l-[3px] border-ink" role="group" aria-label="Which follower">
+              <div className="flex border-s-[3px] border-ink" role="group" aria-label="أي تابعة">
                 {(['f1', 'f2'] as const).map(f => (
                   <button key={f} onClick={() => setReadFrom(f)} aria-pressed={readFrom === f}
-                    className={`min-w-11 px-3 font-display font-bold ${readFrom === f ? (f === 'f1' ? 'bg-mint' : 'bg-sky') : 'bg-white text-ink/40'}`}>{f === 'f1' ? 'F1' : 'F2'}</button>
+                    className={`min-w-11 px-3 font-display font-bold ${readFrom === f ? (f === 'f1' ? 'bg-mint' : 'bg-sky') : 'bg-white text-ink/40'}`}>{f === 'f1' ? '1' : '2'}</button>
                 ))}
               </div>
             </div>
             <button onClick={() => dispatch({ type: 'toggleRyw' })} aria-pressed={s.ryw} className={`btn ${s.ryw ? 'bg-violet text-white' : 'bg-white'}`}>
-              <ShieldCheck className="h-5 w-5" /> Read-Your-Writes: {s.ryw ? 'ON' : 'OFF'}
+              <ShieldCheck className="h-5 w-5" /> <span dir="ltr">Read-Your-Writes</span>: {s.ryw ? 'شغّال' : 'مطفي'}
             </button>
-            <button className="btn bg-sun-soft" onClick={example}><Sparkles className="h-5 w-5" /> Load 95 vs 87 Example</button>
-            <button className="btn bg-white" onClick={reset}><RotateCcw className="h-5 w-5" /> Reset Lab</button>
+            <button className="btn bg-sun-soft" onClick={example}><Sparkles className="h-5 w-5" /> جيب مثال 95 و87</button>
+            <button className="btn bg-white" onClick={reset}><RotateCcw className="h-5 w-5" /> ابدأ المختبر من جديد</button>
           </div>
         </div>
 
@@ -171,8 +171,8 @@ export default function LabPage() {
           <ResultCard s={s} />
           <div className="card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-lg font-bold"><Target className="h-5 w-5" /> Missions</h3>
-              <span className="chip bg-mint">{p.missionsDone}/{LAB_MISSIONS.length}</span>
+              <h3 className="flex items-center gap-2 text-lg font-bold"><Target className="h-5 w-5" /> المهام</h3>
+              <span className="chip bg-mint">{p.missionsDone} من {LAB_MISSIONS.length}</span>
             </div>
             <ol className="flex flex-col gap-1.5">
               {LAB_MISSIONS.map((m, i) => {
@@ -185,10 +185,10 @@ export default function LabPage() {
                 )
               })}
             </ol>
-            <p className="mt-2 text-xs font-bold text-ink/50">Ticked automatically when you actually do them.</p>
+            <p className="mt-2 text-xs font-bold text-ink/50">تنصح لحالها لما تسويها فعلاً.</p>
             {p.missionsDone === LAB_MISSIONS.length && (
               <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="mt-3 rounded-xl border-2 border-ink bg-sun p-2 text-center font-display font-bold">
-                🏆 Lab complete! <Link to="/journey/evidence" className="underline">Record your evidence →</Link>
+                🏆 كفو! خلصت المختبر. <Link to="/journey/evidence" className="underline">لا تنسى توثّق النتيجة ←</Link>
               </motion.div>
             )}
           </div>
@@ -202,20 +202,20 @@ export default function LabPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <RywCard on={s.ryw} />
         <div className="card overflow-x-auto p-0">
-          <div className="border-b-[3px] border-ink bg-mint-soft px-4 py-2.5 font-display text-lg font-bold">All data, side by side</div>
-          <table className="w-full min-w-[340px] text-left">
-            <thead className="font-display text-sm"><tr className="border-b-2 border-ink/15"><th className="px-4 py-2">Student</th><th>Leader</th><th>Follower 1</th><th>Follower 2</th></tr></thead>
+          <div className="border-b-[3px] border-ink bg-mint-soft px-4 py-2.5 font-display text-lg font-bold">كل البيانات جنب بعض</div>
+          <table className="w-full min-w-[340px] text-start">
+            <thead className="font-display text-sm"><tr className="border-b-2 border-ink/15"><th className="px-4 py-2 text-start">الطالب</th><th className="text-start">الرئيسية</th><th className="text-start">التابعة 1</th><th className="text-start">التابعة 2</th></tr></thead>
             <tbody className="font-mono">
               {STUDENTS.map(st => (
                 <tr key={st.id} className={`border-b-2 border-ink/10 last:border-0 ${st.id === student ? 'bg-sun-soft' : ''}`}>
-                  <td className="px-4 py-2 text-sm font-bold">{st.id}</td>
+                  <td className="px-4 py-2 text-sm font-bold" dir="ltr">{st.id}</td>
                   {(['leader', 'f1', 'f2'] as const).map(n => {
                     const off = s.grades[n][st.id] !== s.grades.leader[st.id]
                     return <td key={n} className={`py-2 font-bold ${off ? 'text-coral' : ''}`}>{s.grades[n][st.id]}{off && ' ⚠'}</td>
                   })}
                 </tr>
               ))}
-              <tr className="bg-cream text-xs text-ink/60"><td className="px-4 py-1.5 font-bold">version</td>{(['leader', 'f1', 'f2'] as const).map(n => <td key={n} className="py-1.5 font-bold">v{s.ver[n]}</td>)}</tr>
+              <tr className="bg-cream text-xs text-ink/60"><td className="px-4 py-1.5 font-sans font-bold">الإصدار</td>{(['leader', 'f1', 'f2'] as const).map(n => <td key={n} className="py-1.5 font-bold">v{s.ver[n]}</td>)}</tr>
             </tbody>
           </table>
         </div>
@@ -224,17 +224,18 @@ export default function LabPage() {
       {/* event log */}
       <div className="card mt-5 overflow-hidden p-0">
         <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-ink bg-ink px-4 py-2 font-display text-white">
-          <ScrollText className="h-4 w-4" /> Event log
-          <span className="font-sans text-xs text-white/50">— use it as evidence</span>
-          <button onClick={() => dispatch({ type: 'clearLog' })} className="ml-auto flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 font-sans text-xs font-bold hover:bg-white/20"><Eraser className="h-3.5 w-3.5" /> Clear log</button>
+          <ScrollText className="h-4 w-4" /> سجل الأحداث
+          <span className="font-sans text-xs text-white/50">— تقدر تستخدمه كدليل</span>
+          <button onClick={() => dispatch({ type: 'clearLog' })} className="ms-auto flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 font-sans text-xs font-bold hover:bg-white/20"><Eraser className="h-3.5 w-3.5" /> امسح السجل</button>
         </div>
-        <div className="max-h-72 overflow-auto bg-[#1F1A3D] p-3 font-mono text-[12.5px] leading-6">
-          {s.logs.length === 0 && <div className="text-white/40">Log is empty. Do something in the lab.</div>}
+        <div className="max-h-72 overflow-auto bg-[#1F1A3D] p-3 font-sans text-[13px] leading-7">
+          {s.logs.length === 0 && <div className="text-white/40">السجل فاضي. جرّب شي في المختبر.</div>}
           {s.logs.map(l => (
-            <motion.div key={l.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="whitespace-nowrap text-white/85">
-              <span className="text-white/40">{l.t}</span>{' '}
-              <span className={`inline-block w-[4.5rem] ${LEVEL_CLS[l.level]}`}>{l.level}</span>
-              <span className="inline-block w-24 text-white/60">{l.db}</span> {l.text}
+            <motion.div key={l.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="grid grid-cols-[4.2rem_4.5rem_5rem_minmax(16rem,1fr)] items-baseline gap-2 text-white/85">
+              <span className="font-mono text-xs text-white/40" dir="ltr">{l.t}</span>
+              <span className={`font-mono text-xs ${LEVEL_CLS[l.level]}`} dir="ltr">{l.level}</span>
+              <span className="text-white/60">{l.db}</span>
+              <span><Bidi>{l.text}</Bidi></span>
             </motion.div>
           ))}
         </div>
@@ -247,11 +248,11 @@ function ResultCard({ s }: { s: LabState }) {
   const r = s.result
   return (
     <div className="card overflow-hidden p-0" aria-live="polite">
-      <div className="border-b-[3px] border-ink bg-sky-soft px-4 py-2.5 font-display text-lg font-bold">Last result</div>
+      <div className="border-b-[3px] border-ink bg-sky-soft px-4 py-2.5 font-display text-lg font-bold">آخر نتيجة</div>
       <AnimatePresence mode="wait">
         {!r ? (
           <motion.div key="none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-start gap-2 p-4 text-sm font-bold text-ink/55">
-            <Info className="h-5 w-5 shrink-0" /> Write a grade, then read it back from the Leader or a Follower.
+            <Info className="h-5 w-5 shrink-0" /> خلّنا نجرب: اكتب درجة، وبعدين اقرأها من الرئيسية أو من تابعة.
           </motion.div>
         ) : r.kind === 'error' ? (
           <motion.div key={`e${r.n}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex items-start gap-3 bg-coral-soft p-4">
@@ -262,20 +263,20 @@ function ResultCard({ s }: { s: LabState }) {
             <div className="flex items-center gap-3">
               <DbIcon role={r.from === 'leader' ? 'leader' : 'follower'} tone={r.from} size={44} bounce={false} />
               <div className="flex-1">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-ink/55">{r.student} from {LABEL[r.from]}</div>
+                <div className="text-xs font-extrabold text-ink/55"><span dir="ltr">{r.student}</span> من {LABEL[r.from]}</div>
                 <div className="flex items-baseline gap-2"><span className="font-display text-4xl font-bold">{r.value}</span><span className="font-mono text-xs font-bold text-ink/50">v{r.version}</span></div>
               </div>
-              {r.value === r.latest ? <span className="chip bg-mint">Fresh</span> : <span className="chip bg-coral text-white">Stale</span>}
+              {r.value === r.latest ? <span className="chip bg-mint">محدّثة</span> : <span className="chip bg-coral text-white">قديمة</span>}
             </div>
             {r.routed ? (
               <div className="mt-3 flex items-start gap-2 rounded-xl border-2 border-ink bg-violet-soft p-2.5 text-sm font-bold">
-                <ShieldCheck className="h-5 w-5 shrink-0" /> You asked {LABEL[r.asked]}, but it hasn’t got your write yet. Read-Your-Writes sent the read to the Leader, so you see {r.written}.
+                <ShieldCheck className="h-5 w-5 shrink-0" /> <span>طلبت من {LABEL[r.asked]}، بس ما وصلها اللي كتبته للحين. فـ<bdi dir="ltr" className="inline-block">Read-Your-Writes</bdi> ودّى القراءة للرئيسية، وشفت {r.written}.</span>
               </div>
             ) : r.value === r.latest ? (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-ink bg-mint-soft p-2.5 text-sm font-bold"><CheckCircle2 className="h-5 w-5" /> Matches the Leader.</div>
+              <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-ink bg-mint-soft p-2.5 text-sm font-bold"><CheckCircle2 className="h-5 w-5" /> نفس اللي عند الرئيسية.</div>
             ) : (
               <div className="mt-3 flex items-start gap-2 rounded-xl border-2 border-ink bg-coral-soft p-2.5 text-sm font-bold">
-                <XCircle className="h-5 w-5 shrink-0 text-coral" /> Stale Read! The Leader has {r.latest} (v{r.latestVersion}).{r.rywBroken && ` You wrote ${r.written} but saw ${r.value}.`}
+                <XCircle className="h-5 w-5 shrink-0 text-coral" /> <span>هنا عندنا مشكلة: قراءة بيانات قديمة <bdi dir="ltr" className="inline-block">(Stale Read)</bdi>! الرئيسية عندها {r.latest} <bdi dir="ltr">(v{r.latestVersion})</bdi>.{r.rywBroken && ` كتبت ${r.written} وطلع لك ${r.value}.`}</span>
               </div>
             )}
           </motion.div>
@@ -289,13 +290,13 @@ function Timeline({ r, s }: { r: ReadResult; s: LabState }) {
   const other: FollowerId = r.from === 'f1' ? 'f2' : 'f1'
   const otherHas = s.grades[other][r.student] === r.latest
   const frames = [
-    { who: 'leader' as NodeId, status: 'up' as const, title: `Leader receives ${r.latest}`, val: String(r.latest), ok: true },
-    { who: other as NodeId, status: otherHas ? ('up' as const) : ('lag' as const), title: otherHas ? `${DB_NAME[other]} receives ${r.latest}` : `${DB_NAME[other]} is also waiting`, val: String(s.grades[other][r.student]), ok: otherHas },
-    { who: r.from, status: 'lag' as const, title: `${DB_NAME[r.from]} still waiting → returns ${r.value}`, val: String(r.value), ok: false },
+    { who: 'leader' as NodeId, status: 'up' as const, title: `الرئيسية استلمت ${r.latest}`, val: String(r.latest), ok: true },
+    { who: other as NodeId, status: otherHas ? ('up' as const) : ('lag' as const), title: otherHas ? `${DB_NAME[other]} استلمت ${r.latest}` : `${DB_NAME[other]} بعد تنتظر`, val: String(s.grades[other][r.student]), ok: otherHas },
+    { who: r.from, status: 'lag' as const, title: `${DB_NAME[r.from]} للحين تنتظر ← ترجّع ${r.value}`, val: String(r.value), ok: false },
   ]
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card mt-5 bg-coral-soft p-5">
-      <h3 className="mb-4 flex items-center gap-2 text-2xl font-bold"><BookOpenCheck className="h-6 w-6" /> Why was that read stale?</h3>
+      <h3 className="mb-4 flex items-center gap-2 text-2xl font-bold"><BookOpenCheck className="h-6 w-6" /> ليش ظهرت الدرجة القديمة؟</h3>
       <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center">
         {frames.map((f, i) => (
           <div key={i} className="flex flex-1 flex-col items-center gap-2 md:flex-row">
@@ -305,15 +306,15 @@ function Timeline({ r, s }: { r: ReadResult; s: LabState }) {
               <div>
                 <div className="text-xs font-extrabold text-ink/55">t{i + 1}</div>
                 <div className="font-display font-bold leading-tight">{f.title}</div>
-                <div className={`font-mono font-bold ${f.ok ? 'text-ink' : 'text-coral'}`}>{f.val}{!f.ok && ' (old)'}</div>
+                <div className={`font-bold ${f.ok ? 'text-ink' : 'text-coral'}`}><span className="font-mono">{f.val}</span>{!f.ok && ' (قديمة)'}</div>
               </div>
             </motion.div>
-            {i < frames.length - 1 && <ArrowRight className="h-6 w-6 shrink-0 rotate-90 md:rotate-0" strokeWidth={3} />}
+            {i < frames.length - 1 && <ArrowLeft className="h-6 w-6 shrink-0 -rotate-90 md:rotate-0" strokeWidth={3} />}
           </div>
         ))}
       </div>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-4 rounded-2xl border-2 border-ink bg-white p-3 font-bold">
-        Replication is <b>asynchronous</b>: the Leader saves the write and moves on without waiting. {DB_NAME[r.from]} hadn’t received it yet — that gap is <b>replication lag</b>, and reading during it gives a <b>stale read</b>.
+        النسخ هنا <b>غير متزامن</b> <bdi dir="ltr" className="inline-block">(Asynchronous Replication)</bdi>: الرئيسية تحفظ الكتابة وتكمّل بدون ما تنتظر. {DB_NAME[r.from]} ما وصلها التحديث للحين — هالفرق اسمه <b>تأخر وصول التحديث</b> <bdi dir="ltr" className="inline-block">(Replication Lag)</bdi>، واللي يقرأ خلاله تطلع له <b>بيانات قديمة</b> <bdi dir="ltr" className="inline-block">(Stale Read)</bdi>.
       </motion.p>
     </motion.div>
   )
@@ -322,19 +323,19 @@ function Timeline({ r, s }: { r: ReadResult; s: LabState }) {
 function RywCard({ on }: { on: boolean }) {
   return (
     <div className="card bg-violet-soft p-5">
-      <h3 className="mb-1 flex items-center gap-2 text-xl font-bold"><ShieldCheck className="h-5 w-5" /> Read-Your-Writes</h3>
-      <p className="mb-3 text-sm font-bold text-ink/70">After you write, your own reads go to a copy that already has your write.</p>
+      <h3 className="mb-1 flex items-center gap-2 text-xl font-bold"><ShieldCheck className="h-5 w-5" /> <span dir="ltr">Read-Your-Writes</span></h3>
+      <p className="mb-3 text-sm font-bold text-ink/70">تضمن إنك تشوف آخر تحديث سويته: بعد ما تكتب، قراءتك تروح لنسخة عندها كتابتك.</p>
       <div className="grid grid-cols-2 gap-3">
         <div className={`rounded-2xl border-2 border-ink bg-white p-3 ${!on ? 'ring-4 ring-coral/60' : 'opacity-60'}`}>
-          <div className="chip mb-2 bg-coral text-white">OFF = Old value</div>
-          <div className="text-sm font-bold">Write 95 → read lagging F2 → <span className="text-coral">87</span></div>
+          <div className="chip mb-2 bg-coral text-white">مطفي = قيمة قديمة</div>
+          <div className="text-sm font-bold">تكتب 95 ← تقرأ من تابعة متأخرة ← <span className="text-coral">87</span></div>
         </div>
         <div className={`rounded-2xl border-2 border-ink bg-white p-3 ${on ? 'ring-4 ring-mint' : 'opacity-60'}`}>
-          <div className="chip mb-2 bg-mint">ON = Your latest write</div>
-          <div className="text-sm font-bold">Write 95 → read goes to Leader → <span>95</span></div>
+          <div className="chip mb-2 bg-mint">شغّال = آخر شي كتبته</div>
+          <div className="text-sm font-bold">تكتب 95 ← القراءة تروح للرئيسية ← <span>95</span></div>
         </div>
       </div>
-      <p className="mt-3 text-xs font-bold text-ink/60">Try it: Simulate Lag → Write → Read F2 with RYW off, then turn it on and read F2 again.</p>
+      <p className="mt-3 text-xs font-bold text-ink/60">جرّب وشوف الفرق: شغّل التأخير ← اكتب ← اقرأ من التابعة 2 وهو مطفي، بعدين شغّله واقرأ مرة ثانية.</p>
     </div>
   )
 }

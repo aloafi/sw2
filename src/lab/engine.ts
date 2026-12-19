@@ -46,7 +46,7 @@ export const INIT_GRADES: Grades = { 'STU-001': 87, 'STU-002': 92, 'STU-003': 78
 export const INIT_VERSION = 3
 export const TRAVEL_MS = 1100
 export const STAGGER_MS = 250
-export const DB_NAME: Record<NodeId, string> = { leader: 'Leader', f1: 'Follower 1', f2: 'Follower 2' }
+export const DB_NAME: Record<NodeId, string> = { leader: 'الرئيسية', f1: 'التابعة 1', f2: 'التابعة 2' }
 
 const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
 
@@ -55,7 +55,7 @@ export function initLab(): LabState {
     grades: { leader: { ...INIT_GRADES }, f1: { ...INIT_GRADES }, f2: { ...INIT_GRADES } },
     ver: { leader: INIT_VERSION, f1: INIT_VERSION, f2: INIT_VERSION },
     leaderUp: true, lag: false, pending: [], flying: [],
-    logs: [{ id: 0, t: clock(), db: 'System', level: 'SUCCESS', text: 'Lab ready. All 3 databases hold the same demo grades (v3).' }],
+    logs: [{ id: 0, t: clock(), db: 'النظام', level: 'SUCCESS', text: 'المختبر جاهز. القواعد الثلاث عندها نفس الدرجات (v3).' }],
     lastWrite: null, ryw: false, result: null, crashedSinceRecover: false, note: '', seq: 1, hits: [],
   }
 }
@@ -90,19 +90,19 @@ function release(s: LabState): LabState {
 function write(s0: LabState, student: string, value: number): LabState {
   let s = s0
   if (!s.leaderUp) {
-    s = log(s, 'Leader', 'ERROR', `Write ${student} = ${value} REJECTED — Leader is down`)
-    return error(s, 'Write rejected: the Leader is down, and only the Leader accepts writes. Press “Recover System” first.')
+    s = log(s, 'الرئيسية', 'ERROR', `كتابة ${student} = ${value} انرفضت — الرئيسية طايحة`)
+    return error(s, 'الكتابة انرفضت: الرئيسية طايحة، وهي الوحيدة اللي تقبل الكتابة. اضغط «رجّع النظام» أول.')
   }
-  if (!Number.isInteger(value) || value < 0 || value > 100) return error(s, 'Enter a whole number from 0 to 100.')
+  if (!Number.isInteger(value) || value < 0 || value > 100) return error(s, 'اكتب رقم صحيح من 0 إلى 100.')
   const v = s.ver.leader + 1
   s = { ...s, grades: { ...s.grades, leader: { ...s.grades.leader, [student]: value } }, ver: { ...s.ver, leader: v }, lastWrite: { student, value, v }, result: null, note: '' }
-  s = log(s, 'Leader', 'INFO', `Wrote v${v}: ${student} = ${value}. Sending to Followers…`)
+  s = log(s, 'الرئيسية', 'INFO', `كتبت v${v}: ${student} = ${value}. ترسلها للتابعات…`)
   const p1: Packet = { id: s.seq, to: 'f1', student, value, v, delay: 0 }
   const p2: Packet = { id: s.seq + 1, to: 'f2', student, value, v, delay: 0 }
   s = { ...s, seq: s.seq + 2, flying: [...s.flying, p1] }
   if (s.lag) {
     s = { ...s, pending: [...s.pending, p2] }
-    s = log(s, 'Follower 2', 'WARN', `Lagging — v${v} is waiting in the queue`)
+    s = log(s, 'التابعة 2', 'WARN', `متأخرة — v${v} تنتظر في الطابور`)
   } else s = { ...s, flying: [...s.flying, p2] }
   return hit(s, 'write')
 }
@@ -120,7 +120,7 @@ export function labReducer(s: LabState, a: Action): LabState {
       let n: LabState = { ...s, flying: s.flying.filter(p => !batch.includes(p)) }
       for (const b of batch) {
         n = { ...n, grades: { ...n.grades, [b.to]: { ...n.grades[b.to], [b.student]: b.value } }, ver: { ...n.ver, [b.to]: Math.max(n.ver[b.to], b.v) } }
-        n = log(n, DB_NAME[b.to], 'SUCCESS', `Applied v${b.v}: ${b.student} = ${b.value}`)
+        n = log(n, DB_NAME[b.to], 'SUCCESS', `طبّقت v${b.v}: ${b.student} = ${b.value}`)
       }
       return n
     }
@@ -128,22 +128,22 @@ export function labReducer(s: LabState, a: Action): LabState {
     case 'toggleLag': {
       if (s.lag) {
         const n = s.pending.length
-        return release(log({ ...s, lag: false }, 'Follower 2', 'SUCCESS', `Lag stopped — ${n} queued update${n === 1 ? '' : 's'} released`))
+        return release(log({ ...s, lag: false }, 'التابعة 2', 'SUCCESS', `وقف التأخير — انطلق ${n} تحديث كان ينتظر`))
       }
-      return hit(log({ ...s, lag: true }, 'Follower 2', 'WARN', 'Lag ON — new updates will wait before reaching Follower 2'), 'lag')
+      return hit(log({ ...s, lag: true }, 'التابعة 2', 'WARN', 'التأخير شغّال — التحديثات الجديدة بتنتظر قبل ما توصل التابعة 2'), 'lag')
     }
 
     case 'crash':
       if (!s.leaderUp) return s
-      return log({ ...s, leaderUp: false, crashedSinceRecover: true, result: null }, 'Leader', 'ERROR', 'CRASHED — writes are refused. Followers keep the data they already have.')
+      return log({ ...s, leaderUp: false, crashedSinceRecover: true, result: null }, 'الرئيسية', 'ERROR', 'طاحت — الكتابة تنرفض. التابعات تحتفظ باللي عندها.')
 
     case 'recover': {
       const wasDown = !s.leaderUp
       const queued = s.pending.length
       let n: LabState = { ...s, leaderUp: true, lag: false }
-      n = log(n, 'System', 'SUCCESS', wasDown
-        ? `Recovery: Leader restarted with its saved data (v${s.ver.leader})${queued ? `, ${queued} queued update${queued === 1 ? '' : 's'} released` : ''}`
-        : `Recovery: lag cleared${queued ? `, ${queued} queued update${queued === 1 ? '' : 's'} released` : ''}`)
+      n = log(n, 'النظام', 'SUCCESS', wasDown
+        ? `استعادة: الرئيسية رجعت ببياناتها المحفوظة (v${s.ver.leader})${queued ? `، وانطلق ${queued} تحديث كان ينتظر` : ''}`
+        : `استعادة: انشال التأخير${queued ? `، وانطلق ${queued} تحديث كان ينتظر` : ''}`)
       n = release(n)
       if (s.crashedSinceRecover) n = hit({ ...n, crashedSinceRecover: false }, 'recover')
       return n
@@ -151,11 +151,11 @@ export function labReducer(s: LabState, a: Action): LabState {
 
     case 'readLeader': {
       if (!s.leaderUp) {
-        const n = log(s, 'Leader', 'ERROR', 'Read FAILED — Leader is unreachable')
-        return error(n, 'The Leader is down, so it cannot answer. Try a Follower (it may be stale) or recover first.')
+        const n = log(s, 'الرئيسية', 'ERROR', 'القراءة فشلت — الرئيسية ما ترد')
+        return error(n, 'الرئيسية طايحة وما تقدر ترد. جرّب تابعة (يمكن تكون قديمة) أو رجّع النظام أول.')
       }
       const value = s.grades.leader[a.student]
-      const n = log(s, 'Leader', 'INFO', `Read ${a.student} → ${value} (fresh, v${s.ver.leader})`)
+      const n = log(s, 'الرئيسية', 'INFO', `قراءة ${a.student} = ${value} (محدّثة، v${s.ver.leader})`)
       return hit({ ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: 'leader', asked: 'leader', student: a.student, value, version: s.ver.leader, latest: value, latestVersion: s.ver.leader, routed: false, rywBroken: false } }, 'readLeader')
     }
 
@@ -168,25 +168,25 @@ export function labReducer(s: LabState, a: Action): LabState {
       let n = a.from === 'f2' ? hit(s, 'readF2') : s
       if (s.ryw && behindMyWrite) {
         if (!s.leaderUp) {
-          n = log(n, DB_NAME[a.from], 'ERROR', 'Read-Your-Writes needs a node with your write, but the Leader is down')
-          return error(n, `${DB_NAME[a.from]} has not received your write yet, and the Leader is down. Recover first.`)
+          n = log(n, DB_NAME[a.from], 'ERROR', 'Read-Your-Writes يبي قاعدة عندها كتابتك، بس الرئيسية طايحة')
+          return error(n, `${DB_NAME[a.from]} ما وصلها اللي كتبته للحين، والرئيسية طايحة. رجّع النظام أول.`)
         }
-        n = log(n, DB_NAME[a.from], 'INFO', `Read-Your-Writes: ${DB_NAME[a.from]} is behind (v${fVer} < v${mine!.v}) → read sent to Leader → ${latest}`)
+        n = log(n, DB_NAME[a.from], 'INFO', `Read-Your-Writes: ${DB_NAME[a.from]} متأخرة (v${fVer} أقل من v${mine!.v}) ← القراءة راحت للرئيسية ← ${latest}`)
         return { ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: 'leader', asked: a.from, student: a.student, value: latest, version: s.ver.leader, latest, latestVersion: s.ver.leader, routed: true, rywBroken: false, written: mine!.value } }
       }
       const stale = fVal !== latest
-      n = log(n, DB_NAME[a.from], stale ? 'WARN' : 'INFO', `Read ${a.student} → ${fVal}${stale ? `  STALE (Leader has ${latest})` : ''}`)
+      n = log(n, DB_NAME[a.from], stale ? 'WARN' : 'INFO', `قراءة ${a.student} = ${fVal}${stale ? ` — قديمة (الرئيسية عندها ${latest})` : ''}`)
       return { ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: a.from, asked: a.from, student: a.student, value: fVal, version: fVer, latest, latestVersion: s.ver.leader, routed: false, rywBroken: !!mine && fVal !== mine.value, written: mine?.value } }
     }
 
     case 'toggleRyw': {
       const on = !s.ryw
-      const n = log({ ...s, ryw: on }, 'System', 'INFO', `Read-Your-Writes ${on ? 'ON — your reads go to a node that has your last write' : 'OFF'}`)
+      const n = log({ ...s, ryw: on }, 'النظام', 'INFO', `Read-Your-Writes ${on ? 'شغّال — قراءتك تروح لقاعدة عندها آخر شي كتبته' : 'مطفي'}`)
       return on ? hit(n, 'ryw') : n
     }
 
     case 'reset':
-      return { ...initLab(), seq: s.seq + 1, logs: [{ id: s.seq, t: clock(), db: 'System', level: 'SUCCESS', text: 'Lab reset. All nodes back to the demo grades (v3).' }] }
+      return { ...initLab(), seq: s.seq + 1, logs: [{ id: s.seq, t: clock(), db: 'النظام', level: 'SUCCESS', text: 'رجّعنا المختبر من البداية. كل القواعد رجعت لنفس الدرجات (v3).' }] }
 
     case 'example': {
       let n = labReducer(s, { type: 'reset' })

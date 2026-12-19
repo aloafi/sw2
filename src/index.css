@@ -14,8 +14,10 @@
   --color-coral: #FF7A6B;
   --color-coral-soft: #FFE3DF;
   --color-pink: #FF9EC7;
-  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  /* Same family as Athar: Thmanyah Sans first (used if installed on the device — its licence forbids
+     hosting the files in a public repo/site), then IBM Plex Sans Arabic, Athar's own fallback (OFL). */
+  --font-display: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -25,7 +27,12 @@ body {
   background-image: radial-gradient(#1F1A3D14 1.2px, transparent 1.2px);
   background-size: 22px 22px;
 }
-h1, h2, h3, h4 { @apply font-display; }
+h1, h2, h3, h4 { @apply font-display; line-height: 1.35; }
+/* Arabic letters must stay joined: never add letter-spacing to Arabic text. */
+html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
+/* Code, logs and terminals stay left-to-right inside the RTL page. */
+pre, code, .ltr { direction: ltr; unicode-bidi: isolate; text-align: left; }
+input[type="number"] { direction: ltr; text-align: center; }
 
 @layer components {
   .card { @apply rounded-3xl border-[3px] border-ink bg-white shadow-[5px_5px_0_0_var(--color-ink)]; }

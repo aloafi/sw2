@@ -2,12 +2,15 @@ import type { ReactNode } from 'react'
 import DbIcon, { type DbStatus } from './DbIcon'
 
 export type NodeId = 'leader' | 'f1' | 'f2'
+/** Positions in % of the stage. RTL page: Follower 1 sits on the right (read first), Follower 2 on the left.
+ *  Data always flows top → down from the Leader, so mirroring the followers keeps the logic intact. */
 export const POS: Record<NodeId, { x: number; y: number }> = {
   leader: { x: 50, y: 24 },
-  f1: { x: 20, y: 74 },
-  f2: { x: 80, y: 74 },
+  f1: { x: 80, y: 74 },
+  f2: { x: 20, y: 74 },
 }
-export const LABEL: Record<NodeId, string> = { leader: 'Leader', f1: 'Follower 1', f2: 'Follower 2' }
+export const LABEL: Record<NodeId, string> = { leader: 'الرئيسية', f1: 'التابعة 1', f2: 'التابعة 2' }
+export const LABEL_EN: Record<NodeId, string> = { leader: 'Leader', f1: 'Follower 1', f2: 'Follower 2' }
 
 export type LinkState = 'ok' | 'slow' | 'cut' | 'off'
 
@@ -54,7 +57,7 @@ export default function Stage({ nodes = {}, links = {}, children, className = ''
         links[f] === 'cut' ? (
           <div key={f} className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-coral px-2 py-0.5 text-xs font-extrabold text-white"
             style={{ left: `${(POS.leader.x + POS[f].x) / 2}%`, top: `${(POS.leader.y + POS[f].y) / 2}%` }}>
-            ✂ CUT
+            ✂ مقطوع
           </div>
         ) : null,
       )}
@@ -67,14 +70,14 @@ export default function Stage({ nodes = {}, links = {}, children, className = ''
             onClick={n.onClick}
             className={`absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${n.onClick ? 'cursor-pointer' : ''}`}
             style={{ left: `${POS[id].x}%`, top: `${POS[id].y}%` }}
-            aria-label={n.onClick ? `Show ${LABEL[id]} details` : undefined}
+            aria-label={n.onClick ? `اعرض تفاصيل ${LABEL[id]}` : undefined}
           >
             <div className={`rounded-3xl p-1 transition ${n.active ? 'bg-sun/60 ring-[3px] ring-ink' : n.onClick ? 'hover:bg-white/70' : ''}`}>
               <DbIcon role={id === 'leader' ? 'leader' : 'follower'} tone={id} status={n.status} size={iconSize} />
             </div>
-            <span className={`mt-1 whitespace-nowrap rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-xs font-semibold sm:text-sm ${
+            <span className={`mt-1 flex items-baseline gap-1 whitespace-nowrap rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-xs font-semibold sm:text-sm ${
               id === 'leader' ? 'bg-violet text-white' : id === 'f1' ? 'bg-mint' : 'bg-sky'}`}>
-              {LABEL[id]}
+              {LABEL[id]}<span className="hidden text-[10px] font-medium opacity-75 sm:inline" dir="ltr">{LABEL_EN[id]}</span>
             </span>
             {n.badge}
           </Tag>
