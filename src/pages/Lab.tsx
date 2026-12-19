@@ -141,28 +141,38 @@ export default function LabPage() {
             )}
           </div>
 
-          {/* 3. controls */}
-          <div className="grid grid-cols-2 gap-3 text-[15px] sm:grid-cols-3 sm:text-base [&_.btn]:px-3">
-            <button className={`btn ${s.lag ? 'bg-sun' : 'bg-white'}`} onClick={() => dispatch({ type: 'toggleLag' })} aria-pressed={s.lag}><Hourglass className="h-5 w-5" /> {s.lag ? 'وقّف التأخير' : 'جرّب تأخير النسخ'}</button>
-            <button className="btn bg-coral text-white" onClick={() => dispatch({ type: 'crash' })} disabled={!s.leaderUp}><Power className="h-5 w-5" /> طيّح الرئيسية</button>
-            <button className="btn bg-mint" onClick={() => dispatch({ type: 'recover' })} disabled={s.leaderUp && !s.lag && s.pending.length === 0}><HeartPulse className="h-5 w-5" /> رجّع النظام</button>
-            <button className="btn bg-violet-soft" onClick={() => dispatch({ type: 'readLeader', student })}><Crown className="h-5 w-5" /> اقرأ من الرئيسية</button>
-            <div className="col-span-2 flex overflow-hidden rounded-2xl border-2 border-ink shadow-[0_3px_0_0_var(--color-ink)]">
-              <button className="flex flex-1 items-center justify-center gap-2 bg-sky-soft px-3 py-2.5 font-display font-semibold hover:bg-sky" onClick={() => dispatch({ type: 'readFollower', student, from: readFrom })}>
-                <Eye className="h-5 w-5" /> اقرأ من التابعة
-              </button>
-              <div className="flex border-s-[3px] border-ink" role="group" aria-label="أي تابعة">
-                {(['f1', 'f2'] as const).map(f => (
-                  <button key={f} onClick={() => setReadFrom(f)} aria-pressed={readFrom === f}
-                    className={`min-w-11 px-3 font-display font-bold ${readFrom === f ? (f === 'f1' ? 'bg-mint' : 'bg-sky') : 'bg-white text-ink/40'}`}>{f === 'f1' ? '1' : '2'}</button>
+          {/* 3. controls — kept simple: read from any database, two on/off switches */}
+          <div className="card flex flex-col gap-5 p-4 sm:p-5">
+            <div>
+              <div className="mb-2 font-display text-lg font-bold">اقرأ الدرجة من</div>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  ['leader', 'الرئيسية', 'bg-violet text-white', Crown],
+                  ['f1', 'التابعة 1', 'bg-mint', Eye],
+                  ['f2', 'التابعة 2', 'bg-sky', Eye],
+                ] as const).map(([id, label, cls, Icon]) => (
+                  <button key={id} className={`btn whitespace-nowrap px-2 ${cls}`}
+                    onClick={() => dispatch(id === 'leader' ? { type: 'readLeader', student } : { type: 'readFollower', student, from: id })}>
+                    <Icon className="hidden h-5 w-5 shrink-0 sm:block" /> {label}
+                  </button>
                 ))}
               </div>
             </div>
-            <button onClick={() => dispatch({ type: 'toggleRyw' })} aria-pressed={s.ryw} className={`btn col-span-2 sm:col-span-1 ${s.ryw ? 'bg-violet text-white' : 'bg-white'}`}>
-              <ShieldCheck className="h-5 w-5 shrink-0" /> <span className="whitespace-nowrap"><bdi dir="ltr">Read-Your-Writes</bdi>: {s.ryw ? 'شغّال' : 'مطفي'}</span>
-            </button>
-            <button className="btn bg-sun-soft" onClick={example}><Sparkles className="h-5 w-5" /> جيب مثال 95 و87</button>
-            <button className="btn bg-white" onClick={reset}><RotateCcw className="h-5 w-5" /> ابدأ من جديد</button>
+            <div className="h-px bg-ink/10" />
+            <div className="flex flex-col gap-3">
+              <div className="font-display text-lg font-bold">خرّب النظام</div>
+              <Switch on={s.lag} onChange={() => dispatch({ type: 'toggleLag' })} icon={Hourglass} color="bg-sun"
+                label="أخّر التابعة 2" hint={s.lag ? (s.pending.length ? `${s.pending.length} تحديث ينتظر` : 'التحديثات الجاية بتتأخر') : 'تشتغل طبيعي'} />
+              <Switch on={!s.leaderUp} onChange={() => dispatch({ type: s.leaderUp ? 'crash' : 'restart' })} icon={Power} color="bg-coral"
+                label="طيّح الرئيسية" hint={s.leaderUp ? 'شغّالة' : 'طايحة — الكتابة تنرفض. طفّ المفتاح عشان ترجع'} />
+            </div>
+            <div className="h-px bg-ink/10" />
+            <Switch on={s.ryw} onChange={() => dispatch({ type: 'toggleRyw' })} icon={ShieldCheck} color="bg-violet"
+              label="شوف آخر شي كتبته" hint="Read-Your-Writes" />
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-bold text-ink/60">
+              <button onClick={example} className="flex items-center gap-1.5 hover:text-ink"><Sparkles className="h-4 w-4" /> مثال جاهز (95 و87)</button>
+              <button onClick={reset} className="flex items-center gap-1.5 hover:text-ink"><RotateCcw className="h-4 w-4" /> ابدأ من جديد</button>
+            </div>
           </div>
         </div>
 
@@ -240,6 +250,23 @@ export default function LabPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+function Switch({ on, onChange, label, hint, icon: Icon, color }: { on: boolean; onChange: () => void; label: string; hint: string; icon: typeof Power; color: string }) {
+  return (
+    <button role="switch" aria-checked={on} onClick={onChange}
+      className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-start transition duration-300 ${on ? 'border-ink bg-cream' : 'border-ink/15 hover:border-ink/40'}`}>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink transition ${on ? color : 'bg-white'}`}><Icon className={`h-5 w-5 ${on && color.includes('violet') ? 'text-white' : ''}`} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-bold leading-tight">{label}</span>
+        <span className="block text-sm font-medium text-ink/55">{hint}</span>
+      </span>
+      <span className={`relative h-8 w-14 shrink-0 rounded-full border-2 border-ink transition-colors duration-300 ${on ? color : 'bg-ink/10'}`}>
+        <motion.span layout transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+          className={`absolute top-0.5 h-6 w-6 rounded-full border-2 border-ink bg-white ${on ? 'left-0.5' : 'right-0.5'}`} />
+      </span>
+    </button>
   )
 }
 
