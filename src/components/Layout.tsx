@@ -71,11 +71,9 @@ export default function Layout() {
       </AnimatePresence>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-        <AnimatePresence mode="wait">
-          <motion.div key={loc.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
-            <Outlet />
-          </motion.div>
-        </AnimatePresence>
+        <div key={loc.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
 
       <footer className="border-t-[3px] border-ink bg-white/70 py-5 text-center text-sm font-bold text-ink/60">

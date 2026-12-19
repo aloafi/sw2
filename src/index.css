@@ -43,3 +43,7 @@ h1, h2, h3, h4 { @apply font-display; }
 @keyframes dash { to { stroke-dashoffset: -20; } }
 .flow-line { stroke-dasharray: 6 6; animation: dash 0.8s linear infinite; }
 .flow-line.slow { animation-duration: 3s; }
+
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in .25s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
