@@ -66,7 +66,6 @@ export type Action =
   | { type: 'toggleLag' }
   | { type: 'crash' }
   | { type: 'recover' }
-  | { type: 'restart' }
   | { type: 'readLeader'; student: string }
   | { type: 'readFollower'; student: string; from: FollowerId }
   | { type: 'toggleRyw' }
@@ -148,12 +147,6 @@ export function labReducer(s: LabState, a: Action): LabState {
       n = release(n)
       if (s.crashedSinceRecover) n = hit({ ...n, crashedSinceRecover: false }, 'recover')
       return n
-    }
-
-    case 'restart': {
-      if (s.leaderUp) return s
-      const n = log({ ...s, leaderUp: true }, 'الرئيسية', 'SUCCESS', `رجعت تشتغل ببياناتها المحفوظة (v${s.ver.leader})`)
-      return s.crashedSinceRecover ? hit({ ...n, crashedSinceRecover: false }, 'recover') : n
     }
 
     case 'readLeader': {
