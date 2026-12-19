@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
-import { Check } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Check, HelpCircle } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 
 export function PageHeader({ icon: Icon, color, kicker, title, sub }: { icon: LucideIcon; color: string; kicker?: string; title: string; sub?: string }) {
   return (
@@ -52,6 +52,46 @@ export function ProgressBar({ value, color = 'bg-mint', className = '' }: { valu
   return (
     <div className={`h-5 overflow-hidden rounded-full border-2 border-ink bg-white ${className}`}>
       <motion.div className={`h-full ${color} border-r-2 border-ink`} initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ type: 'spring', stiffness: 80, damping: 18 }} style={{ borderRightWidth: value === 0 || value === 100 ? 0 : 2 }} />
+    </div>
+  )
+}
+
+export function MemberChips({ members }: { members: { id: string; name: string; color: string }[] }) {
+  if (!members.length) return null
+  return (
+    <span className="flex flex-wrap gap-1">
+      {members.map(m => <span key={m.id} className="chip py-0.5" style={{ background: m.color }}>{m.name}</span>)}
+    </span>
+  )
+}
+
+/** Small "Why am I doing this?" toggle that explains how a step serves the project goal. */
+export function WhyButton({ text }: { text: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mb-6">
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="chip bg-white py-1.5 text-sm hover:bg-sun-soft">
+        <HelpCircle className="h-4 w-4" /> Why am I doing this?
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+            className="mt-2 max-w-2xl overflow-hidden rounded-2xl border-2 border-ink bg-sun-soft px-4 py-3 font-bold">
+            {text}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-3xl border-[3px] border-dashed border-ink/40 bg-white/60 p-6 text-center">
+      <Icon className="h-9 w-9" strokeWidth={2.2} />
+      <div className="font-display text-xl font-bold">{title}</div>
+      <p className="max-w-sm text-sm font-bold text-ink/60">{text}</p>
+      {action}
     </div>
   )
 }

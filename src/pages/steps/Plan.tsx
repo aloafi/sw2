@@ -7,12 +7,12 @@ import { Section } from '../../components/ui'
 import { ROLES } from '../../data/project'
 
 const REQS = [
-  { icon: Database, title: '3 databases', text: '1 Leader + 2 Followers', color: 'bg-violet-soft' },
-  { icon: ShieldAlert, title: 'Fake data only', text: 'Demo IDs and grades', color: 'bg-coral-soft' },
-  { icon: FlaskConical, title: 'Break it', text: 'At least one failure test', color: 'bg-sun-soft' },
-  { icon: ScrollText, title: 'Evidence', text: 'Logs · screenshots · table', color: 'bg-sky-soft' },
-  { icon: FileText, title: '1-page report', text: 'What · why · fix · concepts', color: 'bg-mint-soft' },
-  { icon: Mic, title: '5-min talk', text: 'Everyone presents', color: 'bg-violet-soft' },
+  { icon: Database, title: 'Three Databases', text: '1 Leader + 2 Followers', more: 'Writes go to the Leader. Both Followers copy from it.', color: 'bg-violet-soft' },
+  { icon: ShieldAlert, title: 'Dummy Data Only', text: 'Demo IDs and grades', more: 'Never use real student names or grades. Invent them, e.g. STU-001 = 87.', color: 'bg-coral-soft' },
+  { icon: FlaskConical, title: 'At Least One Failure Test', text: 'Crash, lag, cut or bad release', more: 'One failure, done properly with evidence, is enough. More is optional.', color: 'bg-sun-soft' },
+  { icon: ScrollText, title: 'Evidence Collection', text: 'Logs · screenshots · table', more: 'Show the system before, during and after the failure.', color: 'bg-sky-soft' },
+  { icon: FileText, title: 'One-page Report', text: 'What · why · fix · concepts', more: 'About 450 words. Use the course terms correctly.', color: 'bg-mint-soft' },
+  { icon: Mic, title: 'Five-minute Presentation', text: 'Everyone presents', more: '5 minutes, then questions. Each member speaks — that mark is individual.', color: 'bg-violet-soft' },
 ]
 
 type Layer = 'writes' | 'replication' | 'reads'
@@ -20,16 +20,20 @@ type Layer = 'writes' | 'replication' | 'reads'
 export default function PlanStep() {
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ writes: true, replication: true, reads: true })
   const flip = (l: Layer) => setLayers(s => ({ ...s, [l]: !s[l] }))
+  const [openReq, setOpenReq] = useState<number | null>(null)
   return (
     <>
       <Section title="Project requirements" icon={ScrollText}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {REQS.map((r, i) => (
-            <motion.div key={r.title} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.05 }} className={`card ${r.color} p-4`}>
+            <motion.button key={r.title} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.05 }}
+              onClick={() => setOpenReq(o => (o === i ? null : i))} aria-expanded={openReq === i}
+              className={`card ${r.color} p-4 text-left transition hover:-translate-y-0.5 ${openReq === i ? 'ring-4 ring-ink/20' : ''}`}>
               <r.icon className="mb-2 h-7 w-7" strokeWidth={2.5} />
               <div className="font-display text-lg font-bold leading-tight">{r.title}</div>
               <div className="text-sm font-bold text-ink/65">{r.text}</div>
-            </motion.div>
+              {openReq === i ? <div className="mt-2 rounded-xl border-2 border-ink bg-white p-2 text-sm font-bold">{r.more}</div> : <div className="mt-1 text-xs font-extrabold text-ink/40">Tap for details</div>}
+            </motion.button>
           ))}
         </div>
       </Section>

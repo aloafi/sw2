@@ -1,0 +1,204 @@
+/**
+ * Replication Lab engine — ONE reducer holds the whole simulated system.
+ * The stage, the values, the table, the read result and the event log are all derived from this state,
+ * so they can never disagree.
+ *
+ * Model (a teaching simulation, not a real database):
+ * - The Leader is the only node that accepts writes. Each write gets the next version number.
+ * - Replication is asynchronous: the Leader sends a packet to each Follower and does not wait.
+ * - "Lag" holds Follower 2's packets in a queue until lag stops (or the system recovers).
+ * - A crashed Leader refuses writes and reads. Its saved data is kept; recovery restarts it
+ *   and releases any queued packets so every copy catches up.
+ */
+export type NodeId = 'leader' | 'f1' | 'f2'
+export type FollowerId = 'f1' | 'f2'
+export type Grades = Record<string, number>
+export type Level = 'INFO' | 'WARN' | 'ERROR' | 'SUCCESS'
+
+export interface Packet { id: number; to: FollowerId; student: string; value: number; v: number; delay: number }
+export interface LogEntry { id: number; t: string; db: string; level: Level; text: string }
+export type ReadResult = {
+  kind: 'read'; n: number; from: NodeId; asked: NodeId; student: string; value: number; version: number
+  latest: number; latestVersion: number; routed: boolean; rywBroken: boolean; written?: number
+}
+export type Result = { kind: 'error'; n: number; text: string } | ReadResult
+
+export interface LabState {
+  grades: Record<NodeId, Grades>
+  /** last version each node has applied */
+  ver: Record<NodeId, number>
+  leaderUp: boolean
+  lag: boolean
+  pending: Packet[]
+  flying: Packet[]
+  logs: LogEntry[]
+  lastWrite: { student: string; value: number; v: number } | null
+  ryw: boolean
+  result: Result | null
+  crashedSinceRecover: boolean
+  note: string
+  seq: number
+  /** mission ids reached by the last actions; flushed to the shared store by the page */
+  hits: string[]
+}
+
+export const INIT_GRADES: Grades = { 'STU-001': 87, 'STU-002': 92, 'STU-003': 78 }
+export const INIT_VERSION = 3
+export const TRAVEL_MS = 1100
+export const STAGGER_MS = 250
+export const DB_NAME: Record<NodeId, string> = { leader: 'Leader', f1: 'Follower 1', f2: 'Follower 2' }
+
+const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+
+export function initLab(): LabState {
+  return {
+    grades: { leader: { ...INIT_GRADES }, f1: { ...INIT_GRADES }, f2: { ...INIT_GRADES } },
+    ver: { leader: INIT_VERSION, f1: INIT_VERSION, f2: INIT_VERSION },
+    leaderUp: true, lag: false, pending: [], flying: [],
+    logs: [{ id: 0, t: clock(), db: 'System', level: 'SUCCESS', text: 'Lab ready. All 3 databases hold the same demo grades (v3).' }],
+    lastWrite: null, ryw: false, result: null, crashedSinceRecover: false, note: '', seq: 1, hits: [],
+  }
+}
+
+export type Action =
+  | { type: 'write'; student: string; value: number }
+  | { type: 'deliver'; id: number }
+  | { type: 'toggleLag' }
+  | { type: 'crash' }
+  | { type: 'recover' }
+  | { type: 'readLeader'; student: string }
+  | { type: 'readFollower'; student: string; from: FollowerId }
+  | { type: 'toggleRyw' }
+  | { type: 'reset' }
+  | { type: 'example' }
+  | { type: 'clearLog' }
+  | { type: 'ackHits' }
+
+function log(s: LabState, db: string, level: Level, text: string): LabState {
+  return { ...s, seq: s.seq + 1, logs: [{ id: s.seq, t: clock(), db, level, text }, ...s.logs].slice(0, 60) }
+}
+const hit = (s: LabState, ...ids: string[]): LabState => ({ ...s, hits: [...s.hits, ...ids] })
+const error = (s: LabState, text: string): LabState => ({ ...s, seq: s.seq + 1, result: { kind: 'error', n: s.seq, text } })
+
+/** release queued packets so they fly one after another */
+function release(s: LabState): LabState {
+  if (!s.pending.length) return s
+  const now = s.pending.map((p, i) => ({ ...p, delay: i * STAGGER_MS }))
+  return { ...s, flying: [...s.flying, ...now], pending: [] }
+}
+
+function write(s0: LabState, student: string, value: number): LabState {
+  let s = s0
+  if (!s.leaderUp) {
+    s = log(s, 'Leader', 'ERROR', `Write ${student} = ${value} REJECTED — Leader is down`)
+    return error(s, 'Write rejected: the Leader is down, and only the Leader accepts writes. Press “Recover System” first.')
+  }
+  if (!Number.isInteger(value) || value < 0 || value > 100) return error(s, 'Enter a whole number from 0 to 100.')
+  const v = s.ver.leader + 1
+  s = { ...s, grades: { ...s.grades, leader: { ...s.grades.leader, [student]: value } }, ver: { ...s.ver, leader: v }, lastWrite: { student, value, v }, result: null, note: '' }
+  s = log(s, 'Leader', 'INFO', `Wrote v${v}: ${student} = ${value}. Sending to Followers…`)
+  const p1: Packet = { id: s.seq, to: 'f1', student, value, v, delay: 0 }
+  const p2: Packet = { id: s.seq + 1, to: 'f2', student, value, v, delay: 0 }
+  s = { ...s, seq: s.seq + 2, flying: [...s.flying, p1] }
+  if (s.lag) {
+    s = { ...s, pending: [...s.pending, p2] }
+    s = log(s, 'Follower 2', 'WARN', `Lagging — v${v} is waiting in the queue`)
+  } else s = { ...s, flying: [...s.flying, p2] }
+  return hit(s, 'write')
+}
+
+export function labReducer(s: LabState, a: Action): LabState {
+  switch (a.type) {
+    case 'write':
+      return write(s, a.student, a.value)
+
+    case 'deliver': {
+      const pk = s.flying.find(p => p.id === a.id)
+      if (!pk) return s
+      // A follower applies the replication log in order: this packet and any older one still on its way.
+      const batch = s.flying.filter(p => p.to === pk.to && p.v <= pk.v).sort((x, y) => x.v - y.v)
+      let n: LabState = { ...s, flying: s.flying.filter(p => !batch.includes(p)) }
+      for (const b of batch) {
+        n = { ...n, grades: { ...n.grades, [b.to]: { ...n.grades[b.to], [b.student]: b.value } }, ver: { ...n.ver, [b.to]: Math.max(n.ver[b.to], b.v) } }
+        n = log(n, DB_NAME[b.to], 'SUCCESS', `Applied v${b.v}: ${b.student} = ${b.value}`)
+      }
+      return n
+    }
+
+    case 'toggleLag': {
+      if (s.lag) {
+        const n = s.pending.length
+        return release(log({ ...s, lag: false }, 'Follower 2', 'SUCCESS', `Lag stopped — ${n} queued update${n === 1 ? '' : 's'} released`))
+      }
+      return hit(log({ ...s, lag: true }, 'Follower 2', 'WARN', 'Lag ON — new updates will wait before reaching Follower 2'), 'lag')
+    }
+
+    case 'crash':
+      if (!s.leaderUp) return s
+      return log({ ...s, leaderUp: false, crashedSinceRecover: true, result: null }, 'Leader', 'ERROR', 'CRASHED — writes are refused. Followers keep the data they already have.')
+
+    case 'recover': {
+      const wasDown = !s.leaderUp
+      const queued = s.pending.length
+      let n: LabState = { ...s, leaderUp: true, lag: false }
+      n = log(n, 'System', 'SUCCESS', wasDown
+        ? `Recovery: Leader restarted with its saved data (v${s.ver.leader})${queued ? `, ${queued} queued update${queued === 1 ? '' : 's'} released` : ''}`
+        : `Recovery: lag cleared${queued ? `, ${queued} queued update${queued === 1 ? '' : 's'} released` : ''}`)
+      n = release(n)
+      if (s.crashedSinceRecover) n = hit({ ...n, crashedSinceRecover: false }, 'recover')
+      return n
+    }
+
+    case 'readLeader': {
+      if (!s.leaderUp) {
+        const n = log(s, 'Leader', 'ERROR', 'Read FAILED — Leader is unreachable')
+        return error(n, 'The Leader is down, so it cannot answer. Try a Follower (it may be stale) or recover first.')
+      }
+      const value = s.grades.leader[a.student]
+      const n = log(s, 'Leader', 'INFO', `Read ${a.student} → ${value} (fresh, v${s.ver.leader})`)
+      return hit({ ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: 'leader', asked: 'leader', student: a.student, value, version: s.ver.leader, latest: value, latestVersion: s.ver.leader, routed: false, rywBroken: false } }, 'readLeader')
+    }
+
+    case 'readFollower': {
+      const mine = s.lastWrite && s.lastWrite.student === a.student ? s.lastWrite : null
+      const fVal = s.grades[a.from][a.student]
+      const fVer = s.ver[a.from]
+      const latest = s.grades.leader[a.student]
+      const behindMyWrite = !!mine && fVer < mine.v
+      let n = a.from === 'f2' ? hit(s, 'readF2') : s
+      if (s.ryw && behindMyWrite) {
+        if (!s.leaderUp) {
+          n = log(n, DB_NAME[a.from], 'ERROR', 'Read-Your-Writes needs a node with your write, but the Leader is down')
+          return error(n, `${DB_NAME[a.from]} has not received your write yet, and the Leader is down. Recover first.`)
+        }
+        n = log(n, DB_NAME[a.from], 'INFO', `Read-Your-Writes: ${DB_NAME[a.from]} is behind (v${fVer} < v${mine!.v}) → read sent to Leader → ${latest}`)
+        return { ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: 'leader', asked: a.from, student: a.student, value: latest, version: s.ver.leader, latest, latestVersion: s.ver.leader, routed: true, rywBroken: false, written: mine!.value } }
+      }
+      const stale = fVal !== latest
+      n = log(n, DB_NAME[a.from], stale ? 'WARN' : 'INFO', `Read ${a.student} → ${fVal}${stale ? `  STALE (Leader has ${latest})` : ''}`)
+      return { ...n, seq: n.seq + 1, result: { kind: 'read', n: n.seq, from: a.from, asked: a.from, student: a.student, value: fVal, version: fVer, latest, latestVersion: s.ver.leader, routed: false, rywBroken: !!mine && fVal !== mine.value, written: mine?.value } }
+    }
+
+    case 'toggleRyw': {
+      const on = !s.ryw
+      const n = log({ ...s, ryw: on }, 'System', 'INFO', `Read-Your-Writes ${on ? 'ON — your reads go to a node that has your last write' : 'OFF'}`)
+      return on ? hit(n, 'ryw') : n
+    }
+
+    case 'reset':
+      return { ...initLab(), seq: s.seq + 1, logs: [{ id: s.seq, t: clock(), db: 'System', level: 'SUCCESS', text: 'Lab reset. All nodes back to the demo grades (v3).' }] }
+
+    case 'example': {
+      let n = labReducer(s, { type: 'reset' })
+      n = labReducer(n, { type: 'toggleLag' })
+      n = write(n, 'STU-001', 95)
+      return { ...n, note: 'example' }
+    }
+
+    case 'clearLog':
+      return { ...s, logs: [] }
+
+    case 'ackHits':
+      return s.hits.length ? { ...s, hits: [] } : s
+  }
+}

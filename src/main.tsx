@@ -1,17 +1,17 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import Layout from './components/Layout'
 import { ProgressProvider } from './store/progress'
 import HomePage from './pages/Home'
-import JourneyPage from './pages/Journey'
-import StepPage from './pages/StepPage'
-import LabPage from './pages/Lab'
-import TeamPage from './pages/Team'
-import ProgressPage from './pages/Progress'
-import RubricPage from './pages/Rubric'
-import HelpPage from './pages/Help'
+const JourneyPage = lazy(() => import('./pages/Journey'))
+const StepPage = lazy(() => import('./pages/StepPage'))
+const LabPage = lazy(() => import('./pages/Lab'))
+const TeamPage = lazy(() => import('./pages/Team'))
+const ProgressPage = lazy(() => import('./pages/Progress'))
+const RubricPage = lazy(() => import('./pages/Rubric'))
+const HelpPage = lazy(() => import('./pages/Help'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

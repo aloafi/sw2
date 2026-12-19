@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion'
 import { Calculator, Check, PieChart, Trophy, User } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader, Section } from '../components/ui'
 import { RUBRIC, RUBRIC_TOTAL, STEPS } from '../data/project'
+import { useProgress } from '../store/progress'
 
 export default function RubricPage() {
-  const [self, setSelf] = useState<Record<string, number>>({})
+  const p = useProgress()
+  const self = p.selfScore
   const est = RUBRIC.reduce((s, r) => s + (self[r.id] ?? 0), 0)
   const R = 50, C = 2 * Math.PI * R
   let offset = 0
@@ -67,6 +68,7 @@ export default function RubricPage() {
                 <div className="font-display text-lg font-bold leading-tight">{r.title}</div>
                 <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink font-display text-xl font-bold ${r.color}`}>{r.marks}</span>
               </div>
+              <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-ink/50">The grader looks for</div>
               <ul className="mb-3 flex flex-1 flex-col gap-1.5">
                 {r.looksFor.map(l => <li key={l} className="flex items-start gap-2 text-sm font-bold"><Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={3} />{l}</li>)}
               </ul>
@@ -78,14 +80,15 @@ export default function RubricPage() {
         </div>
       </Section>
 
-      <Section title="Self-check estimate" icon={Calculator}>
+      <Section title="Self-assessment" icon={Calculator}>
+        <p className="-mt-2 mb-3 text-sm font-bold text-ink/60">Slide each criterion to how well you think your team did. Saved in this browser.</p>
         <div className="card p-5">
           <div className="grid gap-4 md:grid-cols-[1fr_180px]">
             <div className="flex flex-col gap-4">
               {RUBRIC.map(r => (
                 <label key={r.id} className="block">
                   <div className="mb-1 flex justify-between text-sm font-bold"><span>{r.title}</span><span className="font-display">{self[r.id] ?? 0} / {r.marks}</span></div>
-                  <input type="range" min={0} max={r.marks} step={0.5} value={self[r.id] ?? 0} onChange={e => setSelf(s => ({ ...s, [r.id]: parseFloat(e.target.value) }))}
+                  <input type="range" min={0} max={r.marks} step={0.5} value={self[r.id] ?? 0} onChange={e => p.setSelfScore(r.id, parseFloat(e.target.value))}
                     className="w-full" style={{ accentColor: r.hex }} aria-label={`${r.title} self estimate`} />
                 </label>
               ))}
@@ -98,7 +101,7 @@ export default function RubricPage() {
               </div>
             </div>
           </div>
-          <p className="mt-3 text-xs font-bold text-ink/50">Just for your team’s planning — the instructor decides the real marks.</p>
+          <p className="mt-3 rounded-xl border-2 border-ink bg-white p-2.5 text-sm font-bold">⚠ This is a self-assessment only — not your official grade. The instructor decides the real marks, and the 3 presentation marks are given to each student individually.</p>
         </div>
       </Section>
     </div>

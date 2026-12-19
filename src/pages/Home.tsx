@@ -1,21 +1,30 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BookOpenCheck, Compass, Eye, MousePointerClick, PencilLine, Rocket, Share2 } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, Compass, Eye, FlaskConical, LifeBuoy, ListChecks, MousePointerClick, PartyPopper, PencilLine, Rocket, Share2, Trophy, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import DbIcon from '../components/DbIcon'
 import Stage, { LABEL, POS, type NodeId } from '../components/Stage'
 import { STEPS } from '../data/project'
 import { useProgress } from '../store/progress'
 
 const INFO: Record<NodeId, { job: string; points: string[] }> = {
-  leader: { job: 'The boss of writes', points: ['Accepts every new grade', 'Sends each change to the Followers', 'Always has the newest data'] },
-  f1: { job: 'A live copy', points: ['Receives changes from the Leader', 'Can answer read requests', 'Takes over if the Leader is gone'] },
-  f2: { job: 'Another live copy', points: ['Spreads the read load', 'May fall behind (lag)', 'Can return an old value: stale read'] },
+  leader: { job: 'Receives all writes and distributes updates.', points: ['Only node that accepts writes', 'Sends each change to the Followers', 'Has the newest data'] },
+  f1: { job: 'Receives updates and serves read requests.', points: ['Copies every change from the Leader', 'Answers reads', 'Can be promoted if the Leader fails'] },
+  f2: { job: 'Receives updates and serves read requests.', points: ['Shares the read load', 'May fall behind (lag)', 'Then returns old data: a stale read'] },
 }
+
+const QUICK = [
+  { to: '/lab', label: 'Replication Lab', icon: FlaskConical, color: 'bg-sun' },
+  { to: '/team', label: 'Team Roles', icon: Users, color: 'bg-mint' },
+  { to: '/progress', label: 'Progress', icon: ListChecks, color: 'bg-sky' },
+  { to: '/rubric', label: 'Grading', icon: Trophy, color: 'bg-violet' },
+  { to: '/help', label: 'Help', icon: LifeBuoy, color: 'bg-coral' },
+]
 
 export default function HomePage() {
   const [sel, setSel] = useState<NodeId | null>('leader')
   const [tick, setTick] = useState(0)
-  const { percent, currentStep } = useProgress()
+  const { percent, currentStep, resumePath, started, allDone } = useProgress()
   useEffect(() => { const t = setInterval(() => setTick(x => x + 1), 2200); return () => clearInterval(t) }, [])
 
   return (
@@ -31,8 +40,8 @@ export default function HomePage() {
             Build a replicated database, simulate failures, and discover how to keep data consistent.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to={currentStep ? `/journey/${currentStep.id}` : '/journey'} className="btn bg-violet text-lg text-white">
-              <Rocket className="h-5 w-5" /> {percent > 0 ? 'Continue Project' : 'Start Project'}
+            <Link to={resumePath} className="btn bg-violet text-lg text-white">
+              {allDone ? <><PartyPopper className="h-5 w-5" /> Project Completed</> : <><Rocket className="h-5 w-5" /> {started ? 'Continue Project' : 'Start Project'}</>}
             </Link>
             <a href="#how" className="btn bg-white text-lg"><Compass className="h-5 w-5" /> Explore How It Works</a>
           </div>
@@ -66,7 +75,8 @@ export default function HomePage() {
           <AnimatePresence mode="wait">
             {sel && (
               <motion.div key={sel} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`mt-3 rounded-2xl border-2 border-ink p-4 ${sel === 'leader' ? 'bg-violet-soft' : sel === 'f1' ? 'bg-mint-soft' : 'bg-sky-soft'}`}>
-                <div className="font-display text-lg font-bold">{LABEL[sel]} <span className="font-sans text-sm font-bold text-ink/60">— {INFO[sel].job}</span></div>
+                <div className="font-display text-lg font-bold">{LABEL[sel]}</div>
+                <div className="font-bold">{INFO[sel].job}</div>
                 <ul className="mt-2 grid gap-1 sm:grid-cols-3">
                   {INFO[sel].points.map(p => <li key={p} className="flex items-start gap-1.5 text-sm font-bold"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ink" />{p}</li>)}
                 </ul>
@@ -82,12 +92,15 @@ export default function HomePage() {
         <p className="mb-8 text-center font-bold text-ink/60">Three moves. That's the whole system.</p>
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { icon: PencilLine, title: '1 · Write', text: 'A new grade goes to the Leader only.', color: 'bg-violet', soft: 'bg-violet-soft' },
-            { icon: Share2, title: '2 · Replicate', text: 'The Leader copies it to every Follower.', color: 'bg-mint', soft: 'bg-mint-soft' },
-            { icon: Eye, title: '3 · Read', text: 'Anyone can read — but a slow Follower may answer with old data.', color: 'bg-sky', soft: 'bg-sky-soft' },
+            { icon: PencilLine, title: 'WRITE', text: 'A new grade goes to the Leader only.', color: 'bg-violet', soft: 'bg-violet-soft' },
+            { icon: Share2, title: 'REPLICATE', text: 'Leader saves it and sends it to the Followers.', color: 'bg-mint', soft: 'bg-mint-soft' },
+            { icon: Eye, title: 'READ', text: 'Any copy can answer. A late Follower answers with old data.', color: 'bg-sky', soft: 'bg-sky-soft' },
           ].map((c, i) => (
             <motion.div key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12 }} className={`card ${c.soft} p-6`}>
-              <div className={`mb-4 grid h-14 w-14 place-items-center rounded-2xl border-[3px] border-ink ${c.color}`}><c.icon className="h-7 w-7" strokeWidth={2.5} /></div>
+              <div className="mb-4 flex items-center gap-3">
+                <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-[3px] border-ink ${c.color}`}><c.icon className="h-7 w-7" strokeWidth={2.5} /></div>
+                <MiniFlow kind={i} />
+              </div>
               <h3 className="text-2xl font-bold">{c.title}</h3>
               <p className="mt-1 font-bold text-ink/70">{c.text}</p>
             </motion.div>
@@ -101,27 +114,54 @@ export default function HomePage() {
 
       {/* JOURNEY */}
       <section className="pt-20">
-        <h2 className="mb-2 text-center text-4xl font-bold">Your 6-step journey</h2>
-        <p className="mb-8 text-center font-bold text-ink/60">From an empty notebook to a 5-minute demo.</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="mb-2 text-center text-4xl font-bold">Your project journey</h2>
+        <p className="mb-8 text-center font-bold text-ink/60">PLAN → BUILD → BREAK IT → RECORD → EXPLAIN → PRESENT</p>
+        <ol className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
           {STEPS.map((s, i) => (
-            <motion.div key={s.id} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}>
-              <Link to={`/journey/${s.id}`} className="card group flex h-full items-start gap-4 p-5 transition hover:-translate-y-1">
+            <motion.li key={s.id} className="flex flex-1 flex-col items-center gap-2 lg:flex-row" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}>
+              <Link to={`/journey/${s.id}`} className={`card group flex w-full flex-1 items-center gap-3 p-3 transition hover:-translate-y-1 lg:flex-col lg:p-4 lg:text-center ${s.soft}`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-[3px] border-ink ${s.color}`}><s.icon className="h-6 w-6" strokeWidth={2.5} /></div>
-                <div className="flex-1">
-                  <div className="text-xs font-extrabold uppercase tracking-widest text-ink/50">Step {s.num}</div>
-                  <div className="font-display text-xl font-bold">{s.title}</div>
-                  <div className="text-sm font-bold text-ink/65">{s.tagline}</div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">Step {s.num}</div>
+                  <div className="font-display text-lg font-bold leading-tight">{s.id === 'evidence' ? 'Record' : s.title}</div>
                 </div>
-                <ArrowRight className="mt-1 h-5 w-5 transition group-hover:translate-x-1" />
               </Link>
-            </motion.div>
+              {i < STEPS.length - 1 && <ArrowRight className="h-5 w-5 shrink-0 rotate-90 lg:rotate-0" strokeWidth={3} />}
+            </motion.li>
           ))}
-        </div>
+        </ol>
         <div className="mt-6 text-center">
           <Link to="/help" className="inline-flex items-center gap-2 font-bold underline decoration-2 underline-offset-4"><BookOpenCheck className="h-5 w-5" /> New to these terms? Start with the glossary</Link>
         </div>
       </section>
+
+      {/* QUICK ACCESS */}
+      <section className="pt-16">
+        <h2 className="mb-5 text-center text-3xl font-bold">Jump straight in</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {QUICK.map(q => (
+            <Link key={q.to} to={q.to} className="card flex items-center gap-3 p-3 transition hover:-translate-y-1">
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink ${q.color}`}><q.icon className="h-5 w-5" strokeWidth={2.5} /></span>
+              <span className="font-display font-bold leading-tight">{q.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** Tiny looping illustration for each "How it works" stage. */
+function MiniFlow({ kind }: { kind: number }) {
+  const pkt = (delay = 0) => (
+    <motion.span className="absolute top-1/2 grid h-5 w-6 -translate-y-1/2 place-items-center rounded border-2 border-ink bg-sun text-[9px] font-extrabold"
+      initial={{ left: '18%', opacity: 0 }} animate={{ left: ['18%', '62%'], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6, delay }}>95</motion.span>
+  )
+  return (
+    <div className="relative flex h-14 flex-1 items-center justify-between rounded-2xl border-2 border-dashed border-ink/25 bg-white/70 px-2">
+      {kind === 0 && <><span className="text-2xl">🧑‍🎓</span>{pkt()}<DbIcon role="leader" size={30} bounce={false} /></>}
+      {kind === 1 && <><DbIcon role="leader" size={30} bounce={false} />{pkt()}{pkt(0.3)}<div className="flex"><DbIcon role="follower" tone="f1" size={24} bounce={false} /><DbIcon role="follower" tone="f2" size={24} bounce={false} /></div></>}
+      {kind === 2 && <><DbIcon role="follower" tone="f2" status="lag" size={30} bounce={false} /><motion.span className="rounded border-2 border-ink bg-coral px-1 font-mono text-xs font-bold text-white" animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1.4 }}>87</motion.span><span className="text-2xl">👀</span></>}
     </div>
   )
 }

@@ -1,9 +1,11 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { FlaskConical, Home, LifeBuoy, ListChecks, Map, Menu, Trophy, Users, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { CheckCircle2, FlaskConical, HardDrive, Home, LifeBuoy, ListChecks, Map, Menu, PartyPopper, Trophy, Users, X } from 'lucide-react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useProgress } from '../store/progress'
 import DbIcon from './DbIcon'
+import Celebrate from './Celebrate'
+import { STEPS, TASKS } from '../data/project'
 
 const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -18,8 +20,31 @@ const NAV = [
 export default function Layout() {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
-  const { percent } = useProgress()
+  const p = useProgress()
+  const { percent } = p
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }) }, [loc.pathname])
+
+  // Success feedback: watch the shared task state and react to newly completed tasks / steps / project.
+  const [toast, setToast] = useState<{ id: number; text: string; big?: boolean } | null>(null)
+  const [party, setParty] = useState(0)
+  const prev = useRef(p.done)
+  useEffect(() => {
+    const before = prev.current
+    prev.current = p.done
+    const newly = TASKS.filter(t => p.done[t.id] && !before[t.id])
+    if (newly.length !== 1) return // ignore loads and bulk resets
+    const t = newly[0]
+    const step = STEPS.find(s => s.id === t.step)!
+    const wasStepDone = TASKS.filter(x => x.step === t.step).every(x => before[x.id])
+    if (p.allDone) { setToast({ id: Date.now(), text: 'Project Completed! Every task is done.', big: true }); setParty(x => x + 1) }
+    else if (p.stepDone(t.step) && !wasStepDone) { setToast({ id: Date.now(), text: `Step ${step.num} · ${step.title} complete!`, big: true }); setParty(x => x + 1) }
+    else setToast({ id: Date.now(), text: `Done: ${t.label}` })
+  }, [p.done, p])
+  useEffect(() => {
+    if (!toast) return
+    const tm = setTimeout(() => setToast(null), toast.big ? 3200 : 2200)
+    return () => clearTimeout(tm)
+  }, [toast])
 
   const link = (n: (typeof NAV)[number], mobile = false) => (
     <NavLink
@@ -38,7 +63,18 @@ export default function Layout() {
   )
 
   return (
-    <div className="min-h-screen">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen overflow-x-clip">
+      <Celebrate fire={party} />
+      <AnimatePresence>
+        {toast && (
+          <motion.div key={toast.id} role="status" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
+            className={`fixed bottom-4 left-1/2 z-[60] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-2xl border-[3px] border-ink px-4 py-2.5 font-display font-semibold shadow-[4px_4px_0_0_var(--color-ink)] ${toast.big ? 'bg-sun text-lg' : 'bg-mint'}`}>
+            {toast.big ? <PartyPopper className="h-5 w-5 shrink-0" /> : <CheckCircle2 className="h-5 w-5 shrink-0" />}
+            <span className="truncate">{toast.text}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <header className="sticky top-0 z-40 border-b-[3px] border-ink bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
           <NavLink to="/" className="flex items-center gap-2">
@@ -72,13 +108,17 @@ export default function Layout() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
         <div key={loc.pathname} className="page-enter">
-          <Outlet />
+          <Suspense fallback={<div className="grid min-h-[40vh] place-items-center"><DbIcon role="leader" size={56} /></div>}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 
-      <footer className="border-t-[3px] border-ink bg-white/70 py-5 text-center text-sm font-bold text-ink/60">
-        Educational simulation with demo data only — not a real grading system.
+      <footer className="border-t-[3px] border-ink bg-white/70 px-4 py-5 text-center text-sm font-bold text-ink/60">
+        <div>Educational simulation with demo data only — not a real grading system.</div>
+        <div className="mt-1 inline-flex items-center gap-1.5"><HardDrive className="h-4 w-4" /> Your progress is saved only in this browser on this device.</div>
       </footer>
     </div>
+    </MotionConfig>
   )
 }

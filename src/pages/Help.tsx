@@ -3,7 +3,7 @@ import { BookA, ChevronDown, LifeBuoy, MessageCircleQuestion } from 'lucide-reac
 import { useState } from 'react'
 import DbIcon from '../components/DbIcon'
 import { PageHeader, Section } from '../components/ui'
-import { FAQ, GLOSSARY } from '../data/project'
+import { FAQ, GLOSSARY, GLOSSARY_EXAMPLE } from '../data/project'
 
 type GId = (typeof GLOSSARY)[number]['id']
 
@@ -40,6 +40,7 @@ export default function HelpPage() {
               </div>
               <div className="font-display text-xl font-bold">{g.term}</div>
               <p className="-mt-2 text-sm font-bold text-ink/70">{g.def}</p>
+              <p className="rounded-xl bg-cream px-3 py-2 text-xs font-bold text-ink/70"><span className="text-ink">Example:</span> {GLOSSARY_EXAMPLE[g.id]}</p>
             </motion.div>
           ))}
         </div>

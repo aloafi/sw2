@@ -15,10 +15,10 @@ const SEGMENTS = [
 const TOTAL = SEGMENTS.reduce((s, x) => s + x.secs, 0) // 300
 
 const QA = [
-  'Why not just read from the Leader always?',
-  'What happens if the Leader never comes back?',
-  'Is a replica the same as a backup?',
-  'How did you detect the stale read?',
+  { q: 'Why not always read from the Leader?', tip: 'It would carry all the load. Followers share reads; use the Leader only when you need fresh data (e.g. right after your own write).' },
+  { q: 'What happens if the Leader never comes back?', tip: 'Writes stop. You promote a Follower to be the new Leader (failover) — mention which data it might be missing.' },
+  { q: 'Is a replica the same as a backup?', tip: 'No. A replica copies mistakes too (Bad Release). A backup lets you go back in time.' },
+  { q: 'How did you detect the problem?', tip: 'Point to your evidence: the log line, the screenshot, and the row in your table.' },
 ]
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`
@@ -27,7 +27,8 @@ export default function PresentStep() {
   const p = useProgress()
   const [elapsed, setElapsed] = useState(0)
   const [running, setRunning] = useState(false)
-  const [speakers, setSpeakers] = useState<string[]>(() => SEGMENTS.map((_, i) => p.members[i % Math.max(1, p.members.length)]?.id ?? ''))
+  const speakers = SEGMENTS.map((_, i) => (p.member(p.speakers[i]) ? p.speakers[i] : ''))
+  const [openTip, setOpenTip] = useState<number | null>(null)
 
   useEffect(() => {
     if (!running) return
@@ -74,7 +75,7 @@ export default function PresentStep() {
                   <span className="flex-1 font-display font-bold">{s.title}</span>
                   <span className="font-mono text-sm font-bold text-ink/60">{fmt(s.secs)}</span>
                   {p.members.length > 0 ? (
-                    <select value={speakers[i]} onChange={e => setSpeakers(sp => sp.map((x, j) => j === i ? e.target.value : x))}
+                    <select value={speakers[i]} onChange={e => p.setSpeaker(i, e.target.value)}
                       className="input w-auto py-1 text-sm" style={{ background: m?.color ?? '#fff' }} aria-label={`Speaker for ${s.title}`}>
                       <option value="">Speaker…</option>
                       {p.members.map(mm => <option key={mm.id} value={mm.id}>{mm.name}</option>)}
@@ -98,11 +99,16 @@ export default function PresentStep() {
       </Section>
 
       <Section title="Practice the Q&A" icon={MessagesSquare}>
+        <p className="-mt-2 mb-3 text-sm font-bold text-ink/60">Answer out loud first, then compare with the idea.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {QA.map((q, i) => (
-            <div key={q} className="card flex items-center gap-3 p-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink bg-violet-soft font-display font-bold">Q{i + 1}</span>
-              <span className="font-bold">{q}</span>
+            <div key={q.q} className="card p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink bg-violet-soft font-display font-bold">Q{i + 1}</span>
+                <span className="flex-1 font-bold">{q.q}</span>
+                <button className="chip bg-white" onClick={() => setOpenTip(o => (o === i ? null : i))} aria-expanded={openTip === i}>{openTip === i ? 'Hide' : 'Answer idea'}</button>
+              </div>
+              {openTip === i && <p className="mt-3 rounded-xl border-2 border-ink bg-mint-soft p-2.5 text-sm font-bold">{q.tip}</p>}
             </div>
           ))}
         </div>
