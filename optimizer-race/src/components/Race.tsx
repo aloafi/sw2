@@ -68,7 +68,7 @@ function Race({ exp }: { exp: Experiment }) {
       <div className="card mt-10 p-5 sm:p-8">
         <div className="space-y-5" aria-live="off">
           {OPT_NAMES.map(o => {
-            const pct = (step / CONFIG.steps) * 92
+            const pct = (step / CONFIG.steps) * 80
             return (
               <div key={o}>
                 <div className="mb-1 flex items-center justify-between font-display text-lg font-extrabold">
@@ -83,7 +83,7 @@ function Race({ exp }: { exp: Experiment }) {
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-3xl" aria-hidden>🏁</div>
                   <motion.div className="absolute top-1/2 -translate-y-1/2" style={{ marginLeft: -4 }}
                     animate={{ left: `${pct}%` }} transition={{ duration: 0.12, ease: 'linear' }}>
-                    <Character kind={KIND[o]} size={72} mood={moodOf(o)} />
+                    <Character kind={KIND[o]} size={60} mood={moodOf(o)} />
                   </motion.div>
                 </div>
                 <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-brown bg-brown-soft">
