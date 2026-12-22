@@ -16,3 +16,6 @@ npm run dev
 ```bash
 npm run test:engine
 ```
+
+## Features
+Real SGD / Momentum / Adam training in a Web Worker, race controls and time slider, loss-landscape map with real paths, prediction game, per-seed results, a playground to change settings and retrain, a short quiz, and an English/Arabic toggle.

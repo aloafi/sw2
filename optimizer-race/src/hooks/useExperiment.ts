@@ -1,43 +1,35 @@
-import { useEffect, useState } from 'react'
-import { runExperiment, type Experiment } from '../engine/optimizers'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { DEFAULT_SETTINGS, runExperiment, type Experiment, type Settings } from '../engine/optimizers'
 
 /**
- * Runs the training in a Web Worker so the page stays smooth.
- * If workers are not available, it falls back to running on the main thread.
+ * Trains in a Web Worker so the page stays smooth.
+ * Falls back to the main thread if workers are not available.
  */
-export function useExperiment(): Experiment | null {
+export function useExperiment(initial: boolean) {
   const [exp, setExp] = useState<Experiment | null>(null)
+  const [busy, setBusy] = useState(false)
+  const worker = useRef<Worker | null>(null)
 
-  useEffect(() => {
-    let finished = false
-    let worker: Worker | null = null
-
-    const fallback = () => {
-      if (finished) return
-      finished = true
-      // Give the browser one frame to paint the loading state first.
-      requestAnimationFrame(() => setExp(runExperiment()))
-    }
-
+  const run = useCallback((settings: Settings) => {
+    worker.current?.terminate()
+    setBusy(true)
+    const done = (e: Experiment) => { setExp(e); setBusy(false) }
+    const fallback = () => { setTimeout(() => done(runExperiment(settings)), 30) }
     try {
-      worker = new Worker(new URL('../engine/worker.ts', import.meta.url), { type: 'module' })
-      worker.onmessage = (e: MessageEvent<Experiment>) => {
-        if (finished) return
-        finished = true
-        setExp(e.data)
-        worker?.terminate()
-      }
-      worker.onerror = () => { worker?.terminate(); fallback() }
-      worker.postMessage('run')
+      const w = new Worker(new URL('../engine/worker.ts', import.meta.url), { type: 'module' })
+      worker.current = w
+      w.onmessage = (m: MessageEvent<Experiment>) => { done(m.data); w.terminate() }
+      w.onerror = () => { w.terminate(); fallback() }
+      w.postMessage(settings)
     } catch {
       fallback()
     }
-
-    return () => {
-      finished = true
-      worker?.terminate()
-    }
   }, [])
 
-  return exp
+  useEffect(() => {
+    if (initial) run(DEFAULT_SETTINGS)
+    return () => worker.current?.terminate()
+  }, [initial, run])
+
+  return { exp, busy, run }
 }

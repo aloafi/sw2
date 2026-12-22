@@ -17,6 +17,14 @@ export const CONFIG = {
   adam: { beta1: 0.9, beta2: 0.999, eps: 1e-8 },
 }
 
+// Things the visitor can change in the "Your turn" lab.
+export interface Settings {
+  lr: Record<OptName, number>
+  stretch: number    // how much wider feature 2 is than feature 1 (narrow valley when large)
+  batchSize: number
+}
+export const DEFAULT_SETTINGS: Settings = { lr: { ...CONFIG.lr }, stretch: 8, batchSize: CONFIG.batchSize }
+
 // ---------- seeded random numbers (same seed => same numbers) ----------
 export function mulberry32(seed: number) {
   let a = seed >>> 0
@@ -45,15 +53,15 @@ export interface Dataset {
 
 // Two input features on very different scales (x2 is 8x wider).
 // This makes the "landscape" a narrow valley, which is what makes the optimizers behave differently.
-export function makeDataset(): Dataset {
+export function makeDataset(stretch = 8): Dataset {
   const rand = mulberry32(CONFIG.datasetSeed)
-  const trueW = [1.5, 0.12]
+  const trueW = [1.5, 0.96 / stretch] // keeps the signal equally strong at every stretch
   const n = CONFIG.nTrain + CONFIG.nVal
   const xs: Float64Array[] = []
   const ys: number[] = []
   for (let i = 0; i < n; i++) {
     const x1 = gaussian(rand)
-    const x2 = 8 * gaussian(rand)
+    const x2 = stretch * gaussian(rand)
     const p = sigmoid(trueW[0] * x1 + trueW[1] * x2)
     ys.push(rand() < p ? 1 : 0)
     xs.push(Float64Array.from([x1, x2, 1])) // last value = bias
@@ -93,17 +101,17 @@ function gradient(w: Float64Array, xs: Float64Array[], ys: number[], idx: number
 // ---------- one training run ----------
 export interface RunResult {
   valCurve: number[]   // validation loss before training (index 0) and after each update
-  trainCurve: number[]
+  path: [number, number][]  // the two feature weights after each update (for the mountain map)
 }
 
-export function train(opt: OptName, seed: number, data: Dataset): RunResult {
+export function train(opt: OptName, seed: number, data: Dataset, settings: Settings = DEFAULT_SETTINGS): RunResult {
   const dim = 3
   // Same starting weights for every optimizer with the same seed (fair start).
   const initRand = mulberry32(seed * 7919)
   const w = Float64Array.from({ length: dim }, () => 0.01 * gaussian(initRand))
   // Same mini-batch order for every optimizer with the same seed (fair data).
   const batchRand = mulberry32(seed * 104729 + 13)
-  const lr = CONFIG.lr[opt]
+  const lr = settings.lr[opt]
 
   const velocity = new Float64Array(dim)   // momentum
   const m = new Float64Array(dim)          // adam first moment
@@ -111,11 +119,11 @@ export function train(opt: OptName, seed: number, data: Dataset): RunResult {
   const { beta1, beta2, eps } = CONFIG.adam
 
   const valCurve = [loss(w, data.xVal, data.yVal)]
-  const trainCurve = [loss(w, data.xTrain, data.yTrain)]
+  const path: [number, number][] = [[w[0], w[1]]]
 
   for (let t = 1; t <= CONFIG.steps; t++) {
     const idx: number[] = []
-    for (let k = 0; k < CONFIG.batchSize; k++) idx.push(Math.floor(batchRand() * data.xTrain.length))
+    for (let k = 0; k < settings.batchSize; k++) idx.push(Math.floor(batchRand() * data.xTrain.length))
     const g = gradient(w, data.xTrain, data.yTrain, idx)
 
     if (opt === 'SGD') {
@@ -135,9 +143,38 @@ export function train(opt: OptName, seed: number, data: Dataset): RunResult {
       }
     }
     valCurve.push(loss(w, data.xVal, data.yVal))
-    trainCurve.push(loss(w, data.xTrain, data.yTrain))
+    path.push([w[0], w[1]])
   }
-  return { valCurve, trainCurve }
+  return { valCurve, path }
+}
+
+// ---------- the "mountain": loss for every pair of feature weights (bias kept at 0) ----------
+export interface Landscape {
+  cols: number; rows: number
+  w1: [number, number]; w2: [number, number]
+  values: number[]   // row by row, top row = largest w2
+}
+
+export function makeLandscape(data: Dataset, paths: [number, number][][]): Landscape {
+  const all = paths.flat()
+  const range = (i: 0 | 1): [number, number] => {
+    let lo = Infinity, hi = -Infinity
+    for (const p of all) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]) }
+    const pad = (hi - lo) * 0.12 + 1e-3
+    return [lo - pad, hi + pad]
+  }
+  const w1 = range(0), w2 = range(1)
+  const cols = 96, rows = 64
+  const values = new Array<number>(cols * rows)
+  const w = new Float64Array(3)
+  for (let r = 0; r < rows; r++) {
+    w[1] = w2[1] - (r / (rows - 1)) * (w2[1] - w2[0])
+    for (let c = 0; c < cols; c++) {
+      w[0] = w1[0] + (c / (cols - 1)) * (w1[1] - w1[0])
+      values[r * cols + c] = loss(w, data.xTrain, data.yTrain)
+    }
+  }
+  return { cols, rows, w1, w2, values }
 }
 
 // ---------- whole experiment: 3 optimizers x 5 seeds ----------
@@ -153,10 +190,12 @@ export interface Experiment {
   stepsToNinetyPercent: Record<OptName, number>  // how many updates to get 90% of the total improvement
   bumps: Record<OptName, number>                 // average number of steps where validation loss went UP
   start: number
+  settings: Settings
+  map: Landscape
 }
 
-export function runExperiment(): Experiment {
-  const data = makeDataset()
+export function runExperiment(settings: Settings = DEFAULT_SETTINGS): Experiment {
+  const data = makeDataset(settings.stretch)
   const runs = {} as Record<OptName, RunResult[]>
   const mean = {} as Record<OptName, number[]>
   const min = {} as Record<OptName, number[]>
@@ -169,7 +208,7 @@ export function runExperiment(): Experiment {
 
   const T = CONFIG.steps + 1
   for (const opt of OPT_NAMES) {
-    runs[opt] = CONFIG.seeds.map(s => train(opt, s, data))
+    runs[opt] = CONFIG.seeds.map(s => train(opt, s, data, settings))
     mean[opt] = new Array(T).fill(0)
     min[opt] = new Array(T).fill(Infinity)
     max[opt] = new Array(T).fill(-Infinity)
@@ -201,5 +240,6 @@ export function runExperiment(): Experiment {
   return {
     runs, mean, min, max, finalMean, finalStd, finalPerSeed,
     winner, stepsToNinetyPercent, bumps, start: mean.SGD[0],
+    settings, map: makeLandscape(data, OPT_NAMES.map(o => runs[o][0].path)),
   }
 }

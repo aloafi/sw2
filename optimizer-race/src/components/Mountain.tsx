@@ -30,7 +30,7 @@ function Mountain() {
         <path d="M260 110 Q300 150 330 128 Q360 110 400 150" fill="none" stroke="#FFFDF8" strokeWidth="8" strokeLinecap="round" />
         <path d="M0 450 L120 330 Q150 300 200 330 L320 450 Z" fill="#B9E4C9" stroke="#6B4423" strokeWidth="6" strokeLinejoin="round" />
         <circle cx="700" cy="110" r="46" fill="#FFD76A" stroke="#6B4423" strokeWidth="6" />
-        <text x="640" y="430" textAnchor="middle" fontSize="28" fontWeight="800" fill="#6B4423">🏁 bottom</text>
+        <text x="640" y="430" textAnchor="middle" fontSize="40">🏁</text>
       </svg>
       {inView && walkers.map(w => (
         <motion.div key={w.o} className="absolute"

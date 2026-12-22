@@ -1,210 +1,217 @@
-import { motion } from 'framer-motion'
+import { motion, useScroll } from 'framer-motion'
+import { useCallback, useState } from 'react'
 import Character from './components/Character'
-import { OPT_COLOR } from './components/Chart'
+import Lab from './components/Lab'
 import Mountain from './components/Mountain'
+import Quiz from './components/Quiz'
 import Race from './components/Race'
 import { useExperiment } from './hooks/useExperiment'
 import { CONFIG, OPT_NAMES, type Experiment, type OptName } from './engine/optimizers'
-import { KIND, PERSONA } from './shared'
+import { useLang } from './i18n'
+import { KIND, OPT_BG, OPT_COLOR } from './shared'
+
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 export default function App() {
-  // Training runs in a Web Worker, so the page stays responsive while it runs.
-  const exp = useExperiment()
-  const ready = exp !== null
+  const { t, toggle } = useLang()
+  const { exp } = useExperiment(true)
+  const { scrollYProgress } = useScroll()
+  const [unlocked, setUnlocked] = useState(false)
+  const unlock = useCallback(() => setUnlocked(true), [])
 
-  const scrollToRace = () => document.getElementById('race')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const info: Record<OptName, { tag: string; line: string; short: string; bullets: string[] }> = {
+    SGD: {
+      tag: t('The Steady Walker', 'المشّاء الثابت'),
+      line: t('I take one step at a time.', 'أمشي خطوة خطوة.'),
+      short: t('Takes steps toward the goal.', 'يمشي خطوات نحو الهدف.'),
+      bullets: [t('Simple and straightforward.', 'بسيط ومباشر.'), t('Takes one step at a time.', 'خطوة وحدة كل مرة.'), t('Can sometimes move slowly or unevenly.', 'أحياناً بطيء أو متعرّج.')],
+    },
+    Momentum: {
+      tag: t('The Speedy Runner', 'العدّاء السريع'),
+      line: t('I remember where I was going!', 'أتذكر وين كنت رايح!'),
+      short: t('Uses its previous movement to build speed.', 'يستغل حركته السابقة ليتسارع.'),
+      bullets: [t('Remembers previous steps.', 'يتذكر خطواته السابقة.'), t('Builds speed in the right direction.', 'يتسارع في الاتجاه الصحيح.'), t('Can move more smoothly.', 'ممكن تكون حركته أنعم.')],
+    },
+    Adam: {
+      tag: t('The Smart Runner', 'العدّاء الذكي'),
+      line: t('I change my steps as I learn.', 'أعدّل خطواتي وأنا أتعلم.'),
+      short: t('Adjusts its steps depending on what it learns.', 'يعدّل خطواته حسب ما يتعلمه.'),
+      bullets: [t('Adapts its learning steps.', 'يكيّف حجم خطواته.'), t('Combines momentum with adaptive learning rates.', 'يجمع بين الزخم ومعدلات التعلم المتكيفة.'), t('Often reaches a good solution quickly.', 'غالباً يوصل لحل جيد بسرعة.')],
+    },
+  }
+
+  const nav = [['what', t('Idea', 'الفكرة')], ['race', t('Race', 'السباق')], ['results', t('Results', 'النتائج')], ['lab', t('Lab', 'المعمل')], ['quiz', t('Quiz', 'اختبار')]]
 
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      {/* HEADER */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <a href="#top" className="flex items-center gap-2 font-display text-xl font-extrabold">
-          <span className="grid h-9 w-9 place-items-center rounded-xl border-[3px] border-brown bg-sun text-lg" aria-hidden>🏁</span>
-          Optimizer Race
-        </a>
-        <nav className="hidden gap-5 font-display text-base font-bold sm:flex" aria-label="Sections">
-          <a href="#what" className="hover:text-orange">What is it?</a>
-          <a href="#race" className="hover:text-orange">Race</a>
-          <a href="#results" className="hover:text-orange">Results</a>
-        </nav>
+    <div className="min-h-screen overflow-x-clip">
+      <header className="sticky top-0 z-40 border-b-[3px] border-brown/15 bg-cream/95">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:px-5">
+          <a href="#top" className="flex items-center gap-2 font-display text-lg font-extrabold">
+            <span className="grid h-9 w-9 place-items-center rounded-xl border-[3px] border-brown bg-sun" aria-hidden>🏁</span>
+            <span className="hidden md:inline">Optimizer Race</span>
+          </a>
+          <nav className="flex min-w-0 gap-3 overflow-x-auto font-display text-sm font-bold sm:gap-5 sm:text-base">
+            {nav.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap py-1 hover:text-orange">{label}</a>)}
+          </nav>
+          <button className="pill shrink-0 cursor-pointer bg-white" onClick={toggle}>{t('العربية', 'English')}</button>
+        </div>
+        <motion.div className="h-1 origin-left bg-orange rtl:origin-right" style={{ scaleX: scrollYProgress }} />
       </header>
 
-      {/* 1. WELCOME */}
-      <section id="top" className="mx-auto max-w-6xl px-5 pb-16 pt-6 text-center">
-        <motion.h1 initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-          className="font-display text-5xl font-extrabold leading-none sm:text-7xl">
-          THE OPTIMIZER <span className="text-orange">RACE!</span>
-        </motion.h1>
-        <p className="mx-auto mt-4 max-w-xl text-xl font-bold text-brown/75 sm:text-2xl">
-          Three algorithms. One goal. Who learns faster?
+      <section id="top" className="mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:px-5">
+        <h1 className="font-display text-5xl font-extrabold leading-tight sm:text-7xl">
+          {t('THE OPTIMIZER', 'سباق')} <span className="text-orange">{t('RACE!', 'الخوارزميات!')}</span>
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-xl font-bold text-brown/75 sm:text-2xl">
+          {t('Three algorithms. One goal. Who learns faster?', 'ثلاث خوارزميات. هدف واحد. مين يتعلم أسرع؟')}
         </p>
-        <div className="mt-10 flex items-end justify-center gap-4 sm:gap-10">
+        <div dir="ltr" className="mt-8 flex items-end justify-center gap-4 sm:gap-10">
           {OPT_NAMES.map((o, i) => (
-            <motion.div key={o} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 * i, type: 'spring' }}
-              className="flex flex-col items-center">
-              <Character kind={KIND[o]} size={i === 1 ? 128 : 104} mood="idle" />
-              <span className="pill mt-2 bg-white">{PERSONA[o].name}</span>
+            <motion.div key={o} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12 * i, type: 'spring' }} className="flex flex-col items-center">
+              <Character kind={KIND[o]} size={i === 1 ? 124 : 100} />
+              <span className="pill mt-2 bg-white">{o}</span>
             </motion.div>
           ))}
         </div>
-        <button
-          onClick={scrollToRace}
-          disabled={!ready}
-          aria-busy={!ready}
-          className="btn mt-12 bg-orange px-12 py-5 text-2xl text-white transition-transform hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-70 sm:text-3xl"
-        >
-          {ready ? '🏁 START RACE' : '⏳ Warming up…'}
-        </button>
-        <p className="mt-3 text-base font-bold text-brown/60">The race runs on real training results. Nothing is random.</p>
+        <button onClick={() => go('race')} className="btn mt-10 bg-orange px-10 py-4 text-2xl text-white sm:text-3xl">{t('🏁 START RACE', '🏁 ابدأ السباق')}</button>
       </section>
 
-      {/* 2. WHAT IS AN OPTIMIZER */}
-      <section id="what" className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">What is an optimizer?</h2>
+      <section id="what" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-5">
+        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">{t('What is an optimizer?', 'وش هو المُحسِّن (Optimizer)؟')}</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-xl font-bold text-brown/75">
-          An AI model is like a hiker trying to reach the bottom of a mountain. The <b>optimizer</b> helps it find the best way down.
+          {t('An AI model is like a hiker trying to reach the bottom of a mountain. The optimizer helps it find the best way down.', 'نموذج الذكاء الاصطناعي مثل متسلق يبي يوصل قاع الجبل. والمُحسِّن يساعده يلقى أفضل طريق للنزول.')}
         </p>
-        <div className="card mt-10 overflow-hidden p-4 sm:p-8">
-          <Mountain />
-        </div>
+        <div className="card mt-8 overflow-hidden p-3 sm:p-6"><div dir="ltr"><Mountain /></div></div>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {([
-            ['SGD', 'Takes steps toward the goal.'],
-            ['Momentum', 'Uses its previous movement to build speed.'],
-            ['Adam', 'Adjusts its steps depending on what it learns.'],
-          ] as [OptName, string][]).map(([o, text], i) => (
-            <motion.div key={o} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className="card card-lift p-6 text-center">
-              <div className="font-display text-2xl font-extrabold" style={{ color: OPT_COLOR[o] }}>{o}</div>
-              <p className="mt-2 text-lg font-bold">{text}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. COMPETITORS */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">Meet the competitors</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {([
-            ['SGD', ['Simple and straightforward.', 'Takes one step at a time.', 'Can sometimes move slowly or unevenly.']],
-            ['Momentum', ['Remembers previous steps.', 'Builds speed in the right direction.', 'Can move more smoothly.']],
-            ['Adam', ['Adapts its learning steps.', 'Combines ideas from momentum and adaptive learning rates.', 'Often reaches a good solution quickly.']],
-          ] as [OptName, string[]][]).map(([o, bullets]) => (
-            <motion.div key={o} whileHover={{ y: -8, rotate: -0.5 }} className={`card p-6 ${PERSONA[o].bg}`}>
-              <div className="flex items-center gap-4">
-                <Character kind={KIND[o]} size={92} mood="idle" />
-                <div>
-                  <div className="font-display text-3xl font-extrabold">{o}</div>
-                  <div className="text-base font-extrabold text-brown/70">{PERSONA[o].tag}</div>
-                </div>
-              </div>
-              <p className="mt-4 rounded-2xl bg-white/70 px-4 py-2 text-lg font-extrabold">“{PERSONA[o].line}”</p>
-              <ul className="mt-4 space-y-2">
-                {bullets.map(b => <li key={b} className="flex gap-2 text-lg font-bold"><span aria-hidden>•</span>{b}</li>)}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. THE RACE (waits for the worker to finish training) */}
-      {exp ? <Race exp={exp} /> : <RaceLoading />}
-
-      {/* 5. RESULTS */}
-      {exp && <Results exp={exp} />}
-
-      {/* 6. TAKEAWAYS */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">What did we learn?</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {([
-            ['SGD', 'is simple but may need careful tuning.', 1],
-            ['Momentum', 'can make learning smoother and faster.', 2],
-            ['Adam', 'adapts its learning steps and is often a strong starting choice.', 3],
-          ] as [OptName, string, number][]).map(([o, text, n]) => (
-            <div key={o} className={`card card-lift p-6 ${PERSONA[o].bg}`}>
-              <div className="font-display text-5xl font-extrabold opacity-30">{n}</div>
-              <p className="mt-1 text-xl font-bold"><span className="font-extrabold" style={{ color: OPT_COLOR[o] }}>{o}</span> {text}</p>
+          {OPT_NAMES.map(o => (
+            <div key={o} className="card card-lift p-5 text-center">
+              <div className="font-display text-2xl font-extrabold" style={{ color: OPT_COLOR[o] }}><bdi>{o}</bdi></div>
+              <p className="mt-1 text-lg font-bold">{info[o].short}</p>
             </div>
           ))}
         </div>
-        {exp && exp.bumps.Momentum > exp.bumps.SGD && (
-          <div className="card mx-auto mt-12 max-w-3xl bg-orange-soft p-6">
-            <div className="text-lg font-extrabold">🔍 Look closer at this run</div>
-            <p className="mt-2 text-lg font-bold">
-              In this experiment, Momentum jumped up and down the most (the loss went up {exp.bumps.Momentum.toFixed(0)} times on average, compared with {exp.bumps.SGD.toFixed(0)} for SGD).
-              It is moving fast, but with this learning rate it overshoots the bottom of the valley.
-              Lower its learning rate in <code>src/engine/optimizers.ts</code> and watch the orange line calm down.
-              Settings matter as much as the algorithm.
-            </p>
-          </div>
-        )}
-        <p className="mt-12 text-center font-display text-3xl font-extrabold sm:text-4xl">
-          Every optimizer has a different way of learning. The best one depends on the task! 🎉
-        </p>
-        <div className="mt-8 flex justify-center">
-          <button className="btn bg-orange px-10 text-white disabled:opacity-60" onClick={scrollToRace} disabled={!ready}>
-            🔁 Race them again
-          </button>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-5">
+        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">{t('Meet the competitors', 'تعرّف على المتنافسين')}</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {OPT_NAMES.map(o => (
+            <motion.div key={o} whileHover={{ y: -8 }} className={`card p-5 ${OPT_BG[o]}`}>
+              <div className="flex items-center gap-3">
+                <Character kind={KIND[o]} size={84} />
+                <div>
+                  <div className="font-display text-3xl font-extrabold"><bdi>{o}</bdi></div>
+                  <div className="font-extrabold text-brown/70">{info[o].tag}</div>
+                </div>
+              </div>
+              <p className="mt-3 rounded-2xl bg-white/70 px-4 py-2 text-lg font-extrabold">“{info[o].line}”</p>
+              <ul className="mt-3 list-disc space-y-1 ps-5 text-lg font-bold">{info[o].bullets.map(b => <li key={b}>{b}</li>)}</ul>
+            </motion.div>
+          ))}
         </div>
       </section>
 
-      <footer className="border-t-[3px] border-brown/20 py-8 text-center text-base font-bold text-brown/60">
-        Built with real training runs: logistic regression, {CONFIG.steps} updates, {CONFIG.seeds.length} seeds, one shared dataset.
+      {exp ? <Race exp={exp} onFinish={unlock} /> : (
+        <section id="race" className="px-4 py-14 text-center" role="status">
+          <div className="card mx-auto max-w-xl p-10 font-display text-2xl font-extrabold">{t('⏳ Training the three runners…', '⏳ جاري تدريب العدّائين الثلاثة…')}</div>
+        </section>
+      )}
+
+      <section id="results" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-5">
+        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">{t('Understanding the results', 'فهم النتائج')}</h2>
+        {exp && unlocked ? <Results exp={exp} /> : (
+          <div className="card mx-auto mt-8 max-w-xl p-8 text-center">
+            <div className="text-5xl" aria-hidden>🔒</div>
+            <p className="mt-3 text-xl font-extrabold">{t('Finish the race to unlock the results.', 'أنهِ السباق عشان تنفتح النتائج.')}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              <button className="btn bg-orange text-base text-white" onClick={() => go('race')}>{t('Go to the race', 'روح للسباق')}</button>
+              <button className="btn bg-white text-base" onClick={unlock}>{t('Show them now', 'اعرضها الآن')}</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <Lab />
+
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-5">
+        <h2 className="text-center text-4xl font-extrabold sm:text-5xl">{t('What did we learn?', 'وش تعلمنا؟')}</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {([
+            ['SGD', t('is simple but may need careful tuning.', 'بسيط، لكن ممكن يحتاج ضبطاً دقيقاً.')],
+            ['Momentum', t('can make learning smoother and faster.', 'ممكن يخلي التعلم أنعم وأسرع.')],
+            ['Adam', t('adapts its learning steps and is often a strong starting choice.', 'يكيّف خطواته، وغالباً خيار قوي للبداية.')],
+          ] as [OptName, string][]).map(([o, text], i) => (
+            <div key={o} className={`card card-lift p-6 ${OPT_BG[o]}`}>
+              <div className="font-display text-5xl font-extrabold opacity-30">{i + 1}</div>
+              <p className="text-xl font-bold"><bdi className="font-extrabold" style={{ color: OPT_COLOR[o] }}>{o}</bdi> {text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-10 text-center font-display text-3xl font-extrabold">
+          {t('Every optimizer has a different way of learning. The best one depends on the task! 🎉', 'كل مُحسِّن له طريقته في التعلم. والأفضل يعتمد على المهمة! 🎉')}
+        </p>
+      </section>
+
+      <Quiz />
+
+      <footer className="border-t-[3px] border-brown/20 px-4 py-8 text-center font-bold text-brown/60">
+        {t(`Real training in your browser: logistic regression, ${CONFIG.steps} updates, ${CONFIG.seeds.length} seeds, one shared dataset.`, `تدريب حقيقي داخل متصفحك: انحدار لوجستي، ${CONFIG.steps} تحديث، ${CONFIG.seeds.length} بذور عشوائية، وبيانات واحدة للجميع.`)}
       </footer>
     </div>
   )
 }
 
-function RaceLoading() {
-  return (
-    <section id="race" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-16">
-      <h2 className="text-center text-4xl font-extrabold sm:text-5xl">The actual race</h2>
-      <div className="card mt-10 flex flex-col items-center gap-4 p-10 text-center" role="status">
-        <motion.div className="text-6xl" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.4, ease: 'linear' }} aria-hidden>🏃</motion.div>
-        <div className="font-display text-2xl font-extrabold">Training the three runners…</div>
-        <p className="font-bold text-brown/70">Each one runs 5 real training runs of {CONFIG.steps} updates. This takes about a second.</p>
-      </div>
-    </section>
-  )
-}
-
 function Results({ exp }: { exp: Experiment }) {
+  const { t } = useLang()
   const ranking = [...OPT_NAMES].sort((a, b) => exp.finalMean[a] - exp.finalMean[b])
   const fastest = OPT_NAMES.reduce((a, b) => (exp.stepsToNinetyPercent[b] < exp.stepsToNinetyPercent[a] ? b : a))
   const smoothest = OPT_NAMES.reduce((a, b) => (exp.bumps[b] < exp.bumps[a] ? b : a))
+  const cards: [string, string, OptName, string][] = [
+    ['🎯', t('Lowest validation loss?', 'أقل خسارة تحقق؟'), exp.winner,
+      t(`${exp.finalMean[exp.winner].toFixed(3)} on average. Next is ${ranking[1]}: ${exp.finalMean[ranking[1]].toFixed(3)} — very close!`, `المتوسط ${exp.finalMean[exp.winner].toFixed(3)}، ويليه ${ranking[1]} بـ ${exp.finalMean[ranking[1]].toFixed(3)} — متقاربين جداً!`)],
+    ['⚡', t('Learned faster?', 'مين تعلم أسرع؟'), fastest,
+      t(`Got 90% of its improvement in ${exp.stepsToNinetyPercent[fastest]} updates.`, `حقق 90% من تحسّنه خلال ${exp.stepsToNinetyPercent[fastest]} تحديث.`)],
+    ['🌊', t('Smoothest curve?', 'أنعم منحنى؟'), smoothest,
+      t(`Its loss went up only ${exp.bumps[smoothest].toFixed(0)} times out of ${CONFIG.steps}.`, `خسارته ارتفعت ${exp.bumps[smoothest].toFixed(0)} مرة فقط من ${CONFIG.steps}.`)],
+  ]
   return (
-    <section id="results" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-16">
-      <h2 className="text-center text-4xl font-extrabold sm:text-5xl">Understanding the results</h2>
-      <p className="mx-auto mt-3 max-w-2xl text-center text-xl font-bold text-brown/75">
-        These numbers come from the training runs above. Each one is the average of {CONFIG.seeds.length} random starts.
-      </p>
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
-        <ResultCard emoji="🎯" question="Lowest validation loss?" answer={exp.winner}
-          detail={`${exp.finalMean[exp.winner].toFixed(3)} average. The next best is ${ranking[1]} at ${exp.finalMean[ranking[1]].toFixed(3)}.`} />
-        <ResultCard emoji="⚡" question="Learned faster?" answer={fastest}
-          detail={`Reached 90% of its total improvement after ${exp.stepsToNinetyPercent[fastest]} updates.`} />
-        <ResultCard emoji="🌊" question="Smoothest learning curve?" answer={smoothest}
-          detail={`The loss went up only ${exp.bumps[smoothest].toFixed(0)} times on average (out of ${CONFIG.steps} updates).`} />
+    <>
+      <div className="mt-8 grid gap-6 md:grid-cols-3">
+        {cards.map(([emoji, question, answer, detail]) => (
+          <motion.div key={emoji} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card p-6">
+            <div className="text-4xl" aria-hidden>{emoji}</div>
+            <div className="mt-2 text-lg font-extrabold text-brown/70">{question}</div>
+            <bdi className="font-display text-4xl font-extrabold" style={{ color: OPT_COLOR[answer] }}>{answer}</bdi>
+            <p className="mt-2 font-bold text-brown/75">{detail}</p>
+          </motion.div>
+        ))}
       </div>
-      <div className="card mt-8 flex items-start gap-4 bg-sun-soft p-6">
-        <span className="text-3xl" aria-hidden>💡</span>
-        <p className="text-lg font-bold">
-          The winner can change depending on the dataset and the training settings. Change the learning rate or the data, and the order can flip.
-        </p>
-      </div>
-    </section>
-  )
-}
 
-function ResultCard({ emoji, question, answer, detail }: { emoji: string; question: string; answer: string; detail: string }) {
-  return (
-    <motion.div whileHover={{ y: -6 }} className="card p-6">
-      <div className="text-4xl" aria-hidden>{emoji}</div>
-      <div className="mt-2 text-lg font-extrabold text-brown/70">{question}</div>
-      <div className="font-display text-4xl font-extrabold" style={{ color: OPT_COLOR[answer as OptName] }}>{answer}</div>
-      <p className="mt-2 text-base font-bold text-brown/75">{detail}</p>
-    </motion.div>
+      <div className="card mt-6 overflow-x-auto p-4">
+        <h3 className="text-xl font-extrabold">{t('All 5 runs (final validation loss)', 'المحاولات الخمس (الخسارة النهائية)')}</h3>
+        <p className="text-sm font-bold text-brown/60">{t('A “seed” is a different random start. ★ = best in that run.', '«البذرة» بداية عشوائية مختلفة. ★ = الأفضل في تلك المحاولة.')}</p>
+        <table className="mt-3 w-full text-center font-extrabold">
+          <thead><tr><th className="p-1 text-start">{t('Seed', 'البذرة')}</th>{OPT_NAMES.map(o => <th key={o} className="p-1" style={{ color: OPT_COLOR[o] }}>{o}</th>)}</tr></thead>
+          <tbody>
+            {CONFIG.seeds.map((seed, i) => {
+              const best = Math.min(...OPT_NAMES.map(o => exp.finalPerSeed[o][i]))
+              return (
+                <tr key={seed} className="border-t-2 border-brown/10">
+                  <td className="p-1 text-start">{seed}</td>
+                  {OPT_NAMES.map(o => <td key={o} className="p-1"><bdi>{exp.finalPerSeed[o][i].toFixed(3)}{exp.finalPerSeed[o][i] === best ? ' ★' : ''}</bdi></td>)}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card mt-6 bg-sun-soft p-6 text-lg font-bold">
+        <p>
+          {t('💡 The winner can change with the data and training settings. Momentum jumps a lot here because its steps are too big for this narrow valley.', '💡 الفائز ممكن يتغير حسب البيانات وإعدادات التدريب. Momentum يقفز كثيراً هنا لأن خطواته كبيرة على هذا الوادي الضيق.')}
+        </p>
+        <button className="btn mt-4 bg-white text-base" onClick={() => go('lab')}>{t('🧪 Test it yourself', '🧪 جرّبها بنفسك')}</button>
+      </div>
+    </>
   )
 }
