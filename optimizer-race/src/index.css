@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FFF8EC;
+  --color-paper: #FFFDF8;
+  --color-brown: #6B4423;
+  --color-brown-soft: #EFE3D3;
+  --color-orange: #FF8A3D;
+  --color-orange-soft: #FFE6D2;
+  --color-sun: #FFD76A;
+  --color-sun-soft: #FFF3C7;
+  --color-green: #4CAF73;
+  --color-green-soft: #DDF3E4;
+  --color-red: #E4572E;
+  --color-red-soft: #FFE1D8;
+  --color-sgd: #8A6A4F;
+  --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-cream text-brown font-sans antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); }
+
+@layer components {
+  .card {
+    @apply rounded-[28px] bg-paper border-[3px] border-brown shadow-[0_6px_0_0_var(--color-brown)] transition duration-200;
+  }
+  .card-lift:hover { @apply -translate-y-1 shadow-[0_9px_0_0_var(--color-brown)]; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-brown px-6 py-3 font-display text-lg font-extrabold
+      shadow-[0_5px_0_0_var(--color-brown)] transition active:translate-y-1 active:shadow-[0_1px_0_0_var(--color-brown)] cursor-pointer select-none;
+  }
+  .btn:hover { @apply -translate-y-0.5; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full border-2 border-brown px-3 py-1 text-sm font-extrabold; }
+}
